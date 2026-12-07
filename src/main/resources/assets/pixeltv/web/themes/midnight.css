@@ -1,0 +1,17 @@
+/* Midnight — deep purple, flat. */
+.theme-midnight {
+  --bg1: #170e2e;
+  --stripe: rgba(200,160,255,0.04);
+  --sky1: #ff9a6b; --sky2: #b2509c; --sky3: #3a1c6e;
+  --sun: #ffe3a8; --cloud: rgba(255,220,255,0.45);
+  --hill-far: #4f2d86; --hill-mid: #371c66; --hill-near: #241146; --mountain: #6141a0; --snow: #f2e8ff;
+  --tree: #1b0b36; --house: #eedcff; --roof: #e2589a; --window: #ffe08a;
+  --text: #f6f0ff; --text-dim: #b5a6d6;
+  --accent: #cfb2ff; --accent-ink: #1d0b3a;
+  --header-bg: #3a2470; --header-ink: #ffffff;
+  --panel: #211540; --panel-line: rgba(207,178,255,0.12);
+  --rail-bg: #1f1340;
+  --ring: #cfb2ff;
+  --lane: #211540;
+  --tile-radius: 18px;
+}

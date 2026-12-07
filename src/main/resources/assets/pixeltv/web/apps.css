@@ -1,0 +1,203 @@
+/* The apps. These keep their own look whatever JudeTV OS theme is picked:
+   YouTube looks like YouTube on a TV, the Weather app has its own sky. */
+
+/* Everything an app shows (and the hints bar while an app is open) uses neutral black & white. */
+.app-screen, #tv.in-app .hints {
+  --text: #f1f1f1; --text-dim: #aaaaaa;
+  --accent: #ffffff; --accent-ink: #0f0f0f;
+  --ring: #ffffff;
+  --panel: #212121;
+  --tile-radius: 18px;
+}
+#tv.in-app .hints, #ytApp { font-family: "Roboto", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+
+/* ================================================================== YouTube */
+#ytApp { background: #0f0f0f; color: var(--text); }
+#tv.in-player #ytApp { background: transparent; }
+
+.yt-rail { position: absolute; left: 0; top: 0; bottom: 0; width: 96px; padding: 26px 14px; z-index: 6;
+  background: #0f0f0f; display: flex; flex-direction: column; gap: 10px; transition: width .22s ease, box-shadow .22s; }
+.yt-brand { display: flex; align-items: center; gap: 10px; height: 52px; padding-left: 10px; margin-bottom: 22px; white-space: nowrap; overflow: hidden; }
+.yt-brand img { width: 46px; flex: none; }
+.yt-brand span { font-size: 26px; font-weight: 700; letter-spacing: -0.6px; color: #fff; opacity: 0; transition: opacity .2s; }
+.yt-rail .rail-item { padding-left: 20px; border-radius: 26px; color: #aaaaaa; }
+.yt-rail .rail-label { font-weight: 500; }
+.yt-rail .rail-item.current { color: #fff; }
+.yt-rail .rail-item.current::before { display: none; }
+.yt-rail.focused { width: 250px; box-shadow: 30px 0 60px rgba(0,0,0,0.6); }
+.yt-rail.focused .yt-brand span, .yt-rail.focused .rail-label { opacity: 1; }
+.yt-rail.focused .rail-item.sel { background: #fff; color: #0f0f0f; }
+
+.yt-page { position: absolute; left: 96px; top: 0; right: 0; bottom: 0; display: none; }
+.yt-page.active { display: block; }
+#ytPlayer { left: 0; }
+
+.yt-hero { position: absolute; left: 0; top: 0; width: 1184px; height: 340px; overflow: hidden; }
+.hero-img { position: absolute; right: 0; top: 0; width: 760px; height: 340px; background: center / cover no-repeat; transition: background-image .2s;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%); mask-image: linear-gradient(90deg, transparent 0%, #000 45%); }
+.hero-shade { position: absolute; inset: 0; background: linear-gradient(0deg, #0f0f0f 0%, transparent 45%); }
+.hero-text { position: absolute; left: 44px; top: 54px; width: 560px; }
+.hero-kicker { font-size: 16px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.2px; color: #aaaaaa; margin-bottom: 12px; }
+.hero-text h1 { font-size: 38px; font-weight: 700; line-height: 1.15; max-height: 132px; overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.hero-meta { margin-top: 14px; font-size: 19px; font-weight: 400; color: #aaaaaa; }
+.shelves { position: absolute; left: 40px; top: 318px; width: 1144px; height: 402px; overflow: hidden; }
+.shelves-inner { position: absolute; left: 0; top: 0; width: 100%; padding-left: 6px; transition: transform .3s cubic-bezier(.2,.8,.25,1); }
+.shelf { position: relative; height: 230px; }
+.shelf h3 { font-size: 21px; font-weight: 700; margin: 8px 0 14px 0; }
+.shelf h3 .err { font-size: 16px; font-weight: 400; color: #ff8a80; margin-left: 10px; }
+.shelf .carousel { position: relative; height: 190px; }
+.shelf:not(.cur) { opacity: 0.6; }
+#ytApp .vcard .vtitle { font-weight: 500; }
+.yt-empty { position: absolute; left: 40px; top: 380px; font-size: 22px; font-weight: 400; color: #aaaaaa; display: none; }
+
+/* search */
+.search-left { position: absolute; left: 36px; top: 40px; width: 460px; }
+.search-box { height: 58px; border-radius: 29px; background: #222222; border: 2px solid #3d3d3d; color: #fff; display: flex; align-items: center; gap: 12px; padding: 0 22px;
+  font-size: 24px; font-weight: 500; overflow: hidden; white-space: nowrap; }
+.search-box svg { width: 24px; height: 24px; flex: none; color: #aaaaaa; }
+.search-box .placeholder { color: #8a8a8a; }
+.caret { width: 2px; height: 28px; background: #fff; animation: blink 1s steps(1) infinite; flex: none; }
+@keyframes blink { 50% { opacity: 0; } }
+.keyboard { margin-top: 22px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.key { height: 50px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500;
+  background: #272727; color: #f1f1f1; transition: background .1s, color .1s; }
+.key.wide { font-size: 15px; letter-spacing: .5px; }
+.key.sel { background: #fff; color: #0f0f0f; }
+.keyboard.dim .key.sel { background: #4a4a4a; color: #fff; }
+.kbd-hint { margin-top: 16px; font-size: 16px; color: #8a8a8a; text-align: center; }
+.search-right { position: absolute; left: 530px; top: 36px; width: 640px; height: 684px; }
+.search-status { height: 40px; font-size: 20px; font-weight: 500; color: #aaaaaa; padding-left: 6px; }
+.results { position: absolute; left: 0; top: 46px; width: 640px; height: 638px; overflow: hidden; }
+.results-inner { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: repeat(3, 196px); gap: 14px 22px; padding: 10px 6px;
+  transition: transform .3s cubic-bezier(.2,.8,.25,1); }
+.results .vcard { width: 196px; margin: 0; }
+.results .vcard .thumb { width: 196px; height: 110px; border-radius: 10px; }
+.results .vcard .vtitle { font-size: 14px; height: 34px; margin-top: 6px; }
+.results.dim .vcard.sel { transform: none; }
+.results.dim .vcard.sel .thumb { box-shadow: none; }
+
+/* YouTube settings */
+#ytSettings { padding: 56px 0 0 60px; }
+.yts-title { font-size: 36px; font-weight: 700; margin-bottom: 26px; }
+.yts-list { width: 680px; display: flex; flex-direction: column; gap: 8px; }
+.yts-row { height: 64px; border-radius: 12px; background: #212121; display: flex; align-items: center; padding: 0 24px; font-size: 22px; font-weight: 500; }
+.yts-row .sw { margin-left: auto; position: relative; width: 52px; height: 28px; border-radius: 14px; background: #555; transition: background .15s; }
+.yts-row .sw::after { content: ""; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+.yts-row.on .sw { background: #3ea6ff; }
+.yts-row.on .sw::after { left: 28px; }
+.yts-row .st { margin-left: auto; margin-right: 16px; font-size: 18px; color: #aaaaaa; }
+.yts-row .st + .sw { margin-left: 0; }
+.yts-row.sel { background: #fff; color: #0f0f0f; }
+.yts-row.sel .st { color: #555; }
+.yts-row.sel.on .sw { background: #065fd4; }
+.yts-row.sel:not(.on) .sw { background: #9a9a9a; }
+.yts-desc { margin-top: 22px; width: 680px; font-size: 19px; line-height: 1.45; color: #aaaaaa; }
+
+/* player (the video itself is in #videoLayer behind the UI) */
+.player-wait, .player-error { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 18px; flex-direction: column;
+  font-size: 24px; font-weight: 500; background: rgba(0,0,0,0.6); z-index: 2; text-align: center; padding: 0 160px; }
+.player-wait.on, .player-error.on { display: flex; }
+.spinner { width: 60px; height: 60px; border-radius: 50%; border: 6px solid rgba(255,255,255,0.2); border-top-color: #fff; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.player-overlay { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; z-index: 3; }
+.player-overlay.on { opacity: 1; }
+.po-top { position: absolute; left: 0; right: 0; top: 0; height: 170px; padding: 36px 60px; background: linear-gradient(180deg, rgba(0,0,0,0.75), transparent); }
+.po-title { font-size: 30px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 900px; }
+.po-channel { margin-top: 6px; font-size: 19px; color: #cccccc; }
+.po-paused { position: absolute; left: 50%; top: 42%; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; background: rgba(0,0,0,0.55);
+  display: none; align-items: center; justify-content: center; }
+.po-paused svg { width: 50px; height: 50px; }
+.player-overlay.paused .po-paused { display: flex; }
+.po-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 120px 60px 30px; background: linear-gradient(0deg, rgba(0,0,0,0.85) 30%, transparent); }
+.po-bar { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.3); }
+.po-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #ff0033; }
+.po-knob { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #ff0033; }
+.po-times { display: flex; justify-content: space-between; margin-top: 10px; font-size: 18px; font-weight: 500; color: #dddddd; }
+.po-controls { display: flex; justify-content: center; align-items: center; gap: 22px; margin-top: 4px; }
+.po-btn { position: relative; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff;
+  transition: background .15s, color .15s; }
+.po-btn svg { width: 28px; height: 28px; }
+.po-btn.big { width: 74px; height: 74px; }
+.po-btn.big svg { width: 34px; height: 34px; }
+.po-btn.sel { background: #fff; color: #0f0f0f; }
+.po-btn .cc-label { font-size: 17px; font-weight: 700; padding: 1px 6px; border: 2.5px solid currentColor; border-radius: 5px; letter-spacing: .5px; }
+/* Captions on: a red bar under the CC button, like YouTube. */
+.po-btn.cc.on::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 8px; height: 3px; border-radius: 2px; background: #ff0033; }
+.po-upnext { height: 0; overflow: hidden; transition: height .3s; }
+.po-upnext.on { height: 196px; }
+.upnext-title { font-size: 20px; font-weight: 700; margin: 16px 0 10px; }
+.carousel.mini { position: relative; height: 150px; }
+.carousel.mini .vcard { width: 200px; margin-right: 16px; }
+.carousel.mini .vcard .thumb { width: 200px; height: 112px; }
+.carousel.mini .vcard .vtitle { font-size: 13px; height: 32px; margin-top: 6px; }
+.carousel.mini .vcard.now .thumb { box-shadow: 0 0 0 3px #ff0033; }
+
+/* ================================================================== Weather */
+#weatherApp { overflow: hidden; color: #fff; font-family: "Nunito", "Segoe UI", Arial, sans-serif; }
+.wx-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #3b8de0, #79bdf2); transition: background .8s; }
+#weatherApp.day.clear .wx-sky { background: linear-gradient(180deg, #2f7fd8 0%, #6fb7f0 100%); }
+#weatherApp.night .wx-sky { background: linear-gradient(180deg, #0b1330 0%, #22305e 100%); }
+#weatherApp.dusk .wx-sky { background: linear-gradient(180deg, #2c3570 0%, #c9677a 70%, #f2a65e 100%); }
+#weatherApp.rain .wx-sky, #weatherApp.dry .wx-sky { background: linear-gradient(180deg, #4c5966 0%, #7d8b99 100%); }
+#weatherApp.night.rain .wx-sky, #weatherApp.night.dry .wx-sky { background: linear-gradient(180deg, #161b24 0%, #343d4b 100%); }
+#weatherApp.thunder .wx-sky { background: linear-gradient(180deg, #23242f 0%, #4a4d63 100%); }
+#weatherApp.snow .wx-sky { background: linear-gradient(180deg, #7f95ad 0%, #c6d3e0 100%); }
+.wx-head { position: absolute; left: 70px; top: 48px; display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 800; }
+.wx-head svg { width: 26px; height: 26px; }
+.wx-main { position: absolute; left: 70px; right: 70px; top: 120px; height: 260px; display: flex; justify-content: space-between; align-items: center; }
+.wx-now { display: flex; align-items: center; gap: 34px; }
+.wx-big { width: 210px; height: 210px; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.25)); }
+.wx-temp { font-size: 128px; font-weight: 300; line-height: 1; letter-spacing: -4px; }
+.wx-temp .unit { font-size: 52px; font-weight: 600; letter-spacing: 0; vertical-align: top; margin-left: 6px; position: relative; top: 14px; }
+.wx-tempc { font-size: 22px; font-weight: 700; opacity: .8; margin-top: 4px; }
+.wx-cond { font-size: 34px; font-weight: 800; margin-top: 8px; }
+.wx-side { text-align: right; }
+.wx-time { font-size: 64px; font-weight: 800; line-height: 1; }
+.wx-day { font-size: 24px; font-weight: 700; opacity: .85; margin-top: 8px; }
+/* Cobblemon Moon Ball catch bonus for tonight's moon (it only counts at night). */
+.wx-ball { width: 340px; margin: 18px 0 0 auto; padding: 16px 20px 16px; border-radius: 16px; text-align: left;
+  background: rgba(0,0,0,0.24); border: 1px solid rgba(255,255,255,0.10); box-sizing: border-box; }
+.wx-ball .mb-lbl { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1.6px; }
+.wx-ball .mb-lbl > span:first-child { opacity: .72; }
+.wx-ball .mb-when { padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.8); letter-spacing: 1.2px; font-size: 12px; }
+.wx-ball .mb-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
+.wx-ball .mb-phase { font-size: 24px; font-weight: 800; white-space: nowrap; }
+.wx-ball .mb-val { font-size: 46px; font-weight: 900; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; opacity: .9; }
+.wx-ball .mb-foot { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.wx-ball .mb-meter { display: flex; gap: 5px; flex: none; }
+.wx-ball .mb-meter i { width: 26px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.16); }
+.wx-ball .mb-meter i.on { background: rgba(255,255,255,0.85); }
+.wx-ball .mb-note { font-size: 15px; font-weight: 700; opacity: .75; white-space: nowrap; }
+.wx-ball.active .mb-val { color: #ffd76a; opacity: 1; }
+.wx-ball.active .mb-meter i.on { background: #ffd76a; }
+.wx-ball.active .mb-when { background: #ffd76a; color: #2a2108; }
+.wx-ball.none .mb-val { opacity: .4; }
+.wx-next { position: absolute; left: 70px; right: 70px; top: 404px; padding: 14px 22px; border-radius: 14px; background: rgba(0,0,0,0.2);
+  font-size: 22px; font-weight: 700; }
+.wx-forecast { position: absolute; left: 70px; right: 70px; top: 488px; height: 160px; display: flex; gap: 12px; }
+.wx-hour { flex: 1; border-radius: 14px; background: rgba(255,255,255,0.12); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.wx-hour .t { font-size: 20px; font-weight: 800; }
+.wx-hour svg { width: 58px; height: 58px; }
+.wx-hour .c { font-size: 16px; font-weight: 700; opacity: .85; }
+
+/* ================================================================== website apps (splash while the site loads) */
+#webApp { background: #000; display: none; align-items: center; justify-content: center; font-family: "Nunito", "Segoe UI", Arial, sans-serif; }
+#webApp.active { display: flex; }
+.web-splash { text-align: center; animation: bootIn .45s cubic-bezier(.25,1.4,.4,1); }
+.web-splash img { width: 170px; height: 170px; object-fit: contain; display: block; margin: 0 auto 22px; }
+.web-splash h1 { font-size: 46px; font-weight: 1000; color: #fff; }
+.web-status { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; font-size: 21px; font-weight: 700; color: #a4a7ad; }
+.web-status .spinner { width: 28px; height: 28px; border-width: 4px; }
+
+/* ================================================================== placeholder apps */
+#placeholderApp { background: #111214; display: none; align-items: center; justify-content: center; font-family: "Nunito", "Segoe UI", Arial, sans-serif; }
+#placeholderApp.active { display: flex; }
+.ph-card { width: 600px; padding: 46px; border-radius: 24px; text-align: center; background: #1c1d21; animation: bootIn .45s cubic-bezier(.25,1.4,.4,1); }
+.ph-icon { position: relative; width: 140px; height: 140px; margin: 0 auto 22px; border-radius: 30px; background: var(--tile-bg, #3a3d44); }
+.ph-icon img { position: absolute; left: 50%; top: 50%; width: 60%; transform: translate(-50%, -50%); }
+.ph-card h1 { font-size: 46px; font-weight: 1000; color: #fff; }
+.ph-card p { font-size: 23px; font-weight: 700; color: #a4a7ad; margin: 10px 0 26px; }
+.ph-hint { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; color: #a4a7ad; }
+.ph-hint .kc { background: #fff; color: #111; }

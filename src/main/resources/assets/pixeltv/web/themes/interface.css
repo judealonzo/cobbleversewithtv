@@ -1,0 +1,18 @@
+/* Interface (Default) — slate black & white. Flat, calm, high contrast.
+   (The values live in os.css :root; this class just makes the choice explicit.) */
+.theme-interface {
+  --bg1: #131417;
+  --stripe: rgba(255,255,255,0.03);
+  --sky1: #6b7480; --sky2: #464d57; --sky3: #262a30;
+  --sun: #eceef1; --cloud: rgba(255,255,255,0.32);
+  --hill-far: #4a5058; --hill-mid: #363b42; --hill-near: #24272c; --mountain: #5d646d; --snow: #e8ebef;
+  --tree: #1c1f23; --house: #d9dbdf; --roof: #7e848c; --window: #efe3b0;
+  --text: #f5f6f8; --text-dim: #9fa3ab;
+  --accent: #ffffff; --accent-ink: #121316;
+  --header-bg: #2b2e34; --header-ink: #ffffff;
+  --panel: #1c1e22; --panel-line: rgba(255,255,255,0.07);
+  --rail-bg: #1b1d21;
+  --ring: #ffffff;
+  --lane: #1c1e22;
+  --tile-radius: 18px;
+}

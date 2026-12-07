@@ -1,0 +1,313 @@
+/* JudeTV OS — layout and system components. Launcher colours come from themes/*.css;
+   the apps (YouTube, Weather, …) have their own fixed look in apps.css. */
+@font-face {
+  font-family: "Nunito";
+  src: url("fonts/nunito.ttf") format("truetype");
+  font-weight: 200 1000;
+}
+
+:root {
+  /* defaults = Interface (Default); themes override these on #tv */
+  --bg1: #131417;
+  --stripe: rgba(255,255,255,0.03);
+  --sky1: #6b7480; --sky2: #464d57; --sky3: #262a30;
+  --sun: #eceef1; --cloud: rgba(255,255,255,0.32);
+  --hill-far: #4a5058; --hill-mid: #363b42; --hill-near: #24272c; --mountain: #5d646d; --snow: #e8ebef;
+  --tree: #1c1f23; --house: #d9dbdf; --roof: #7e848c; --window: #efe3b0;
+  --text: #f5f6f8; --text-dim: #9fa3ab;
+  --accent: #ffffff; --accent-ink: #121316;
+  --header-bg: #2b2e34; --header-ink: #ffffff;
+  --panel: #1c1e22; --panel-line: rgba(255,255,255,0.07);
+  --rail-bg: #1b1d21;
+  --ring: #ffffff;
+  --lane: #1c1e22;
+  --tile-radius: 18px;
+  --font: "Nunito", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+body { font-family: var(--font); color: var(--text); -webkit-font-smoothing: antialiased; user-select: none; }
+svg { display: block; }
+
+#root { position: fixed; inset: 0; overflow: hidden; background: #000; }
+#videoLayer { position: absolute; inset: 0; background: #000; }
+#videoLayer iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+
+/* 1280x720 design, scaled up to the browser size (1080p by default) with CSS zoom so text stays sharp. */
+#tv { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: hidden; color: var(--text); }
+
+/* ------------------------------------------------------------------ background (flat) */
+#bg { position: absolute; inset: 0; background: var(--bg1); }
+#bg .stripes {
+  position: absolute; inset: -200px; opacity: 0; transition: opacity .5s ease;
+  background: repeating-linear-gradient(135deg, var(--stripe) 0 38px, transparent 38px 92px);
+  animation: stripes 22s linear infinite;
+}
+/* The slow-moving bars only show on the Settings screen. */
+#tv.tab-settings #bg .stripes { opacity: 1; }
+#tv.in-player #bg { display: none; }
+@keyframes stripes { from { transform: translate(0, 0); } to { transform: translate(130px, 0); } }
+
+.screen { position: absolute; inset: 0; display: none; }
+.screen.active { display: block; }
+
+/* ------------------------------------------------------------------ banner / header */
+#banner { position: absolute; left: 0; top: 0; width: 1280px; height: 170px; overflow: hidden; }
+#banner .scene { position: absolute; left: 0; top: -20px; width: 1280px; height: 190px; }
+.scene .sun { fill: var(--sun); }
+.scene .cloud { fill: var(--cloud); }
+.scene .clouds { animation: drift 60s linear infinite alternate; }
+@keyframes drift { from { transform: translateX(-30px); } to { transform: translateX(60px); } }
+.scene .hill.far { fill: var(--hill-far); }
+.scene .hill.mid { fill: var(--hill-mid); }
+.scene .hill.near { fill: var(--hill-near); }
+.scene .mountain { fill: var(--mountain); }
+.scene .snow { fill: var(--snow); }
+.scene .trees path { fill: var(--tree); }
+.scene .house rect { fill: var(--house); }
+.scene .house .roof { fill: var(--roof); }
+.scene .house .window { fill: var(--window); }
+
+.brand { position: absolute; left: 112px; top: 30px; display: flex; align-items: center; gap: 12px;
+  font-weight: 900; font-size: 32px; letter-spacing: 0.3px; }
+.brand .logo { width: 40px; height: 32px; color: var(--text); }
+.brand .sep { width: 2px; height: 26px; background: var(--text-dim); opacity: .6; margin: 0 4px; }
+.brand #tabTitle { font-weight: 700; color: var(--text); opacity: .85; }
+.clock { position: absolute; right: 44px; top: 32px; font-size: 28px; font-weight: 800; color: var(--text); }
+
+/* ------------------------------------------------------------------ side rail */
+.rail { position: absolute; left: 22px; top: 200px; width: 72px; padding: 10px 8px; border-radius: 16px;
+  background: var(--rail-bg); display: flex; flex-direction: column; gap: 10px;
+  transition: width .22s ease; z-index: 5; }
+.rail-item { position: relative; height: 52px; border-radius: 12px; display: flex; align-items: center; gap: 14px; padding-left: 14px;
+  color: var(--text-dim); transition: background .16s, color .16s; white-space: nowrap; overflow: hidden; }
+.rail-item svg { width: 28px; height: 28px; flex: none; }
+.rail-label { font-weight: 800; font-size: 22px; opacity: 0; transition: opacity .18s; }
+.rail-item.current { color: var(--text); }
+.rail-item.current::before { content: ""; position: absolute; left: 3px; top: 15px; width: 4px; height: 22px; border-radius: 2px; background: var(--accent); }
+.rail.focused { width: 210px; }
+.rail.focused .rail-label { opacity: 1; }
+.rail.focused .rail-item.sel { background: var(--accent); color: var(--accent-ink); }
+.rail.focused .rail-item.sel::before { display: none; }
+
+/* ------------------------------------------------------------------ tabs */
+.tab { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; display: none; }
+.tab.active { display: block; }
+.section-title { position: absolute; font-size: 17px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; }
+.section-title span { display: inline-block; padding: 5px 14px; background: var(--header-bg); color: var(--header-ink); border-radius: 2px; }
+
+/* ------------------------------------------------------------------ carousels (shared) */
+.carousel { position: absolute; overflow: visible; }
+.carousel .track { position: absolute; left: 0; top: 0; display: flex; align-items: flex-end; transition: transform .32s cubic-bezier(.2,.8,.25,1); }
+
+/* App = flat tile + name underneath. Tiles look the same in every theme (they're the apps' own colours). */
+.app { position: relative; flex: none; transition: width .26s ease, margin .26s ease; }
+.tile { position: relative; width: 100%; border-radius: var(--tile-radius); background: var(--tile-bg, #3a3d44); overflow: hidden;
+  transition: transform .26s cubic-bezier(.25,1.3,.4,1), height .26s ease, box-shadow .2s; }
+.tile img { position: absolute; left: 50%; top: 50%; width: 58%; transform: translate(-50%, -50%); }
+.tile.app-youtube img { width: 66%; }
+/* Apps whose icon is a full picture (like Anime Nexus) fill the whole tile. */
+.tile.full img { left: 0; top: 0; width: 100%; height: 100%; transform: none; object-fit: cover; }
+.tile .soon { position: absolute; right: 10px; top: 10px; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px;
+  background: rgba(0,0,0,0.45); color: #fff; text-transform: uppercase; letter-spacing: .6px; }
+.app .name { margin-top: 12px; text-align: center; font-weight: 800; font-size: 18px; color: var(--text-dim); white-space: nowrap; transition: color .2s; }
+.app.sel .name { color: var(--text); }
+.app.sel .tile { box-shadow: 0 0 0 4px var(--ring), 0 18px 30px rgba(0,0,0,0.45); z-index: 2; }
+
+/* Video card */
+.vcard { position: relative; flex: none; width: 240px; margin-right: 22px; transition: transform .24s cubic-bezier(.25,1.2,.4,1); }
+.vcard .thumb { position: relative; width: 240px; height: 135px; border-radius: 12px; overflow: hidden;
+  background: #0007 center / cover no-repeat; transition: box-shadow .2s; }
+.vcard .dur { position: absolute; right: 8px; bottom: 8px; padding: 1px 7px; border-radius: 4px; background: rgba(0,0,0,0.82); color: #fff; font-size: 15px; font-weight: 800; }
+.vcard .dur.live { background: #cc0000; }
+.vcard .resume { position: absolute; left: 0; bottom: 0; height: 5px; background: #ff0033; }
+.vcard .vtitle { margin-top: 10px; font-size: 16px; font-weight: 800; line-height: 1.2; height: 38px; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--text-dim); }
+.vcard.sel { transform: scale(1.06); z-index: 2; }
+.vcard.sel .thumb { box-shadow: 0 0 0 4px var(--ring), 0 14px 24px rgba(0,0,0,0.5); }
+.vcard.sel .vtitle { color: var(--text); }
+.vcard.skeleton .thumb { background: linear-gradient(100deg, rgba(255,255,255,0.05) 20%, rgba(255,255,255,0.12) 40%, rgba(255,255,255,0.05) 60%) 0 0 / 300% 100%;
+  animation: shimmer 1.3s linear infinite; }
+.vcard.skeleton .vtitle { background: rgba(255,255,255,0.08); border-radius: 6px; height: 16px; width: 70%; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* ------------------------------------------------------------------ CLAUDE'S VERSION (home) */
+.claude-only, .jude-only { display: none; }
+.layout-claude .claude-only { display: block; }
+.layout-jude .jude-only { display: block; }
+.layout-claude .apps-title { left: 128px; top: 176px; }
+.layout-claude .cw-title { left: 128px; top: 446px; }
+.layout-claude #appsRow { left: 128px; top: 214px; width: 1112px; height: 226px; clip-path: inset(-60px -400px -30px -14px); }
+.layout-claude #appsRow .track { top: 0; height: 222px; padding-left: 8px; align-items: flex-start; padding-top: 22px; }
+.layout-claude #appsRow .app { width: 160px; margin-right: 26px; }
+.layout-claude #appsRow .tile { height: 160px; }
+.layout-claude #appsRow .app.sel .tile { transform: translateY(-12px) scale(1.08); }
+.layout-claude #historyRow { left: 128px; top: 488px; width: 1112px; height: 190px; clip-path: inset(-30px -400px -30px -14px); }
+.layout-claude #historyRow .track { align-items: flex-start; padding-top: 8px; padding-left: 8px; }
+.layout-claude.no-history .cw-title, .layout-claude.no-history #historyRow { display: none; }
+
+/* ------------------------------------------------------------------ JUDE'S VERSION (home) */
+.layout-jude #banner .scene { opacity: 0; }
+.layout-jude #banner { height: 96px; }
+.jude-hero { position: absolute; left: 128px; top: 104px; width: 1110px; height: 300px; display: flex; gap: 40px; }
+.jude-preview { position: relative; flex: none; width: 500px; height: 282px; border-radius: 22px; background: var(--tile-bg, #3a3d44);
+  overflow: hidden; box-shadow: 0 14px 30px rgba(0,0,0,0.4); transition: background .3s; }
+.jude-preview img { position: absolute; left: 50%; top: 50%; width: 150px; transform: translate(-50%, -50%); animation: pop .35s cubic-bezier(.25,1.4,.4,1); }
+.jude-preview.app-youtube img { width: 230px; }
+.jude-preview.full img { width: 270px; }
+@keyframes pop { from { transform: translate(-50%, -50%) scale(0.7); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.jude-info { flex: 1; padding-top: 18px; }
+.jude-info h1 { font-size: 60px; font-weight: 1000; line-height: 1; animation: slideIn .3s ease; }
+.jude-line { width: 120px; height: 5px; margin: 18px 0; border-radius: 3px; background: var(--accent); }
+.jude-info p { font-size: 23px; font-weight: 700; line-height: 1.35; color: var(--text-dim); animation: slideIn .35s ease; }
+.jude-tag { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; font-weight: 800; font-size: 19px; color: var(--text-dim); }
+@keyframes slideIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+/* The dock: one straight bar across the screen; fades out at the edges instead of being cut off. */
+.layout-jude #dockRow { position: absolute; left: 0; top: 420px; width: 1280px; height: 258px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 110px, #000 calc(100% - 70px), transparent 100%); }
+.layout-jude #dockRow .lane { position: absolute; left: 0; right: 0; top: 96px; height: 150px; background: var(--lane); }
+.layout-jude #dockRow .track { top: 0; height: 246px; align-items: flex-end; padding-bottom: 11px; }
+.layout-jude #dockRow .app { width: 128px; margin: 0 12px; }
+.layout-jude #dockRow .tile { height: 128px; }
+.layout-jude #dockRow .app .name { display: none; }
+/* The selected app pops out and pushes its neighbours aside (its real width grows, so nothing overlaps). */
+.layout-jude #dockRow .app.sel { width: 184px; margin: 0 22px; }
+.layout-jude #dockRow .app.sel .tile { height: 184px; transform: translateY(-14px); }
+.layout-jude #rail { top: 120px; }
+
+/* ------------------------------------------------------------------ settings */
+#settingsTab .section-title { left: 128px; top: 176px; }
+.layout-jude #settingsTab .section-title { top: 112px; }
+.settings-list { position: absolute; left: 128px; top: 218px; width: 690px; display: flex; flex-direction: column; gap: 7px; }
+.layout-jude .settings-list { top: 154px; }
+.srow { position: relative; height: 50px; border-radius: 10px; background: var(--panel);
+  display: flex; align-items: center; padding: 0 22px; font-size: 21px; font-weight: 800; transition: background .15s, color .15s; }
+.srow .val { margin-left: auto; display: flex; align-items: center; gap: 12px; color: var(--text-dim); font-weight: 800; }
+.srow .arrow { display: none; font-size: 15px; }
+.srow.sel { background: var(--accent); color: var(--accent-ink); }
+.srow.sel .val { color: var(--accent-ink); opacity: .75; }
+/* Editing: OK pressed on a row. The arrows appear and Left/Right change the value. */
+.srow.sel.editing { box-shadow: 0 0 0 3px var(--bg1), 0 0 0 6px var(--accent); }
+.srow.sel.editing .val { opacity: 1; }
+.srow.sel.editing .arrow { display: inline; }
+.srow .edit-tag { display: none; margin-left: 14px; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .8px;
+  padding: 2px 8px; border-radius: 4px; background: var(--accent-ink); color: var(--accent); }
+.srow.sel.editing .edit-tag { display: inline-block; }
+.settings-help { position: absolute; left: 850px; top: 218px; width: 390px; height: 452px; border-radius: 14px; padding: 24px 26px;
+  background: var(--panel); font-size: 18px; font-weight: 700; line-height: 1.42; color: var(--text-dim); }
+.layout-jude .settings-help { top: 154px; height: 516px; }
+.settings-help h3 { font-size: 25px; color: var(--text); margin-bottom: 10px; }
+.settings-help b { color: var(--text); }
+.settings-help .note { margin-top: 12px; font-size: 15px; font-style: italic; }
+.tilt-demo { margin: 26px auto 0; width: 220px; height: 150px; perspective: 500px; }
+.tilt-demo .mini-tv { width: 220px; height: 128px; border-radius: 10px; border: 8px solid #0d0d0f; background: #3a3f47;
+  transform-origin: 50% 100%; transition: transform .3s; box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+.layout-preview { display: flex; gap: 14px; margin-top: 18px; }
+.layout-preview div { flex: 1; height: 104px; border-radius: 10px; border: 3px solid var(--panel-line); position: relative; background: rgba(0,0,0,0.25); }
+.layout-preview div.on { border-color: var(--accent); }
+.layout-preview i { position: absolute; background: rgba(255,255,255,0.5); border-radius: 3px; }
+.layout-preview i.hi { background: var(--accent); }
+.layout-names { display: flex; gap: 14px; margin-top: 8px; font-size: 15px; }
+.layout-names span { flex: 1; text-align: center; }
+.disclaimer { margin-top: 16px; font-size: 15px; font-weight: 700; color: var(--text-dim); }
+.dim-demo { position: relative; margin: 24px auto 0; width: 230px; height: 120px; border-radius: 10px; overflow: hidden;
+  background: linear-gradient(180deg, #7aa6d6, #6d8f5a 70%, #4f6b3c); }
+.dim-demo .shade { position: absolute; inset: 0; background: #000; transition: opacity .3s; }
+.dim-demo .set { position: absolute; left: 50%; top: 50%; width: 118px; height: 68px; transform: translate(-50%, -50%); border-radius: 6px; border: 5px solid #0d0d0f;
+  background: linear-gradient(90deg, #4aa3ff, #ff6fb5); }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin-top: 14px; font-size: 13.5px; line-height: 1.3; }
+.controls div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.controls-head { margin-top: 12px; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 1.2px; opacity: .7; }
+.controls-head + .controls { margin-top: 6px; }
+.controls .wide { grid-column: 1 / span 2; }
+.controls .k { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 4px; background: rgba(255,255,255,0.1); color: var(--text); font-weight: 900; font-size: 12px; }
+#tv[data-shown="wx"] .hints { color: rgba(255,255,255,0.88); }
+.about-version { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+
+/* ------------------------------------------------------------------ hints (OK / Back keycaps) */
+.hints { position: absolute; right: 36px; bottom: 18px; display: flex; gap: 20px; font-size: 17px; font-weight: 800; z-index: 20;
+  color: var(--text-dim); transition: opacity .25s; }
+.hints .h { display: flex; align-items: center; gap: 8px; }
+.kc { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 26px; padding: 0 8px; border-radius: 6px;
+  font-size: 14px; font-weight: 900; letter-spacing: .3px; color: var(--accent-ink); background: var(--accent); }
+.hints.hidden { opacity: 0; }
+
+/* ------------------------------------------------------------------ volume bar (slides down from the top) */
+#volOsd { position: absolute; left: 50%; top: 22px; width: 460px; height: 52px; margin-left: -230px; z-index: 45;
+  display: flex; align-items: center; gap: 16px; padding: 0 20px 0 16px; border-radius: 14px;
+  background: rgba(16,17,20,0.55); border: 1px solid rgba(255,255,255,0.14); color: #fff; font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transform: translateY(-150%); opacity: 0;
+  transition: transform .34s cubic-bezier(.2,.8,.25,1), opacity .25s ease; }
+#volOsd.show { transform: translateY(0); opacity: 1; }
+#volOsd .vol-icon { width: 28px; height: 28px; flex: none; }
+#volOsd .vol-bar { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.22); overflow: hidden; }
+#volOsd .vol-fill { height: 100%; width: 0; border-radius: 4px; background: #fff; transition: width .12s ease; }
+#volOsd .vol-num { width: 40px; text-align: right; font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+#volOsd.muted .vol-fill { background: rgba(255,255,255,0.4); }
+#volOsd.muted .vol-num { opacity: .5; }
+
+/* ------------------------------------------------------------------ notifications (Switch-style, top-right)
+   Each card slides in from the right edge, they stack downward (newest at the bottom, three at
+   most) and slide back out to the right. --y is the card's slot; moving it glides the stack. */
+#toasts { position: absolute; top: 16px; right: 16px; width: 0; height: 0; z-index: 46; }
+.toast { position: absolute; top: 0; right: 0; width: 340px; box-sizing: border-box; display: flex; align-items: center; gap: 14px;
+  padding: 11px 16px 11px 12px; border-radius: 10px; color: #fff;
+  background: rgba(44,44,46,0.94); border: 2px solid rgba(214,214,218,0.9); box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+  transform: translate(calc(100% + 24px), var(--y, 0px));
+  transition: transform .42s cubic-bezier(.2,.85,.25,1); }
+.toast.in { transform: translate(0, var(--y, 0px)); }
+.toast.gone { transform: translate(calc(100% + 24px), var(--y, 0px)); opacity: 0; z-index: -1;
+  transition: transform .34s cubic-bezier(.55,0,.8,.3), opacity .34s ease-in; }
+.toast.gone.fast { transition-duration: .16s; }
+.toast .ti { flex: none; width: 40px; height: 40px; border-radius: 9px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; }
+.toast .ti svg { width: 24px; height: 24px; }
+.toast .tt { min-width: 0; flex: 1; }
+.toast .tx { font-size: 18px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.toast .ts { font-size: 15px; font-weight: 600; line-height: 1.3; opacity: .7; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toast .ts:empty { display: none; }
+.toast.k-power .ti { color: #5ee07a; }
+.toast.k-error .ti { color: #ff6b6b; }
+.toast.k-lock .ti, .toast.k-denied .ti { color: #ffc95e; }
+
+/* A 1-pixel dot in the very corner that changes colour every second. The mod reads it from every
+   picture Chromium sends: if it stops changing (frozen) or comes back black (the picture went black
+   while the page itself is fine), the TV's picture is restarted. Two very dark, never-black colours. */
+#beat { position: fixed; right: 0; bottom: 0; width: 1px; height: 1px; z-index: 2147483647; pointer-events: none; background: #0b0d10; }
+#beat.on { background: #100d0b; }
+
+/* ------------------------------------------------------------------ transitions, boot, off, CRT */
+#fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 60; transition: opacity .3s ease; }
+#fade.on { opacity: 1; }
+.app.launching .tile { transform: translateY(-16px) scale(1.4) !important; transition: transform .35s ease-in !important; z-index: 9; }
+
+/* Boot: flat background, no vignette. */
+#boot { position: absolute; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 34px;
+  background: var(--bg1); }
+#boot.on { display: flex; animation: bootOut .5s ease 1.6s forwards; }
+.boot-logo { display: flex; align-items: center; gap: 22px; font-size: 76px; font-weight: 1000; animation: bootIn .6s cubic-bezier(.25,1.4,.4,1); }
+.boot-logo .logo { width: 96px; height: 77px; }
+.boot-bar { width: 300px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.16); overflow: hidden; }
+.boot-bar div { width: 0; height: 100%; background: var(--accent); }
+#boot.on .boot-bar div { animation: bootBar 1.4s ease forwards; }
+@keyframes bootIn { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes bootBar { to { width: 100%; } }
+@keyframes bootOut { to { opacity: 0; visibility: hidden; } }
+
+#off { position: absolute; inset: 0; background: #000; z-index: 80; display: none; }
+#tv.is-off #off { display: block; }
+#root.crt-off { animation: crtOff .78s cubic-bezier(.55,0,.8,.4) forwards; }
+@keyframes crtOff {
+  0%   { transform: scale(1, 1); filter: brightness(1) saturate(1); opacity: 1; }
+  38%  { transform: scale(1.03, 0.006); filter: brightness(7) saturate(0); opacity: 1; }
+  66%  { transform: scale(0.004, 0.006); filter: brightness(12) saturate(0); opacity: 1; }
+  100% { transform: scale(0, 0); filter: brightness(12) saturate(0); opacity: 0; }
+}
+body.crt-glow::after { content: ""; position: fixed; left: 50%; top: 50%; width: 0.5vw; height: 0.5vw; margin: -0.25vw; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 1.8vw 0.8vw rgba(200,230,255,0.9); animation: glowFade 0.9s ease forwards; }
+@keyframes glowFade { from { opacity: 1; } to { opacity: 0; transform: scale(0.2); } }
+
+/* ------------------------------------------------------------------ app screens share this */
+.app-screen { z-index: 1; }

@@ -1,0 +1,18 @@
+/* Trainer — flat colours borrowed from handheld monster-catching games:
+   blue screens, yellow highlight, red header tabs. */
+.theme-trainer {
+  --bg1: #1d5aa3;
+  --stripe: rgba(255,255,255,0.05);
+  --sky1: #ffb36b; --sky2: #ff8095; --sky3: #6a5bb0;
+  --sun: #fff3c4; --cloud: rgba(255,255,255,0.85);
+  --hill-far: #3d7aa0; --hill-mid: #2a6390; --hill-near: #1f5a98; --mountain: #5a8db2; --snow: #f3f8ff;
+  --tree: #164a80; --house: #f6e9d2; --roof: #e3350d; --window: #ffd76a;
+  --text: #ffffff; --text-dim: #cfe0f5;
+  --accent: #ffcb05; --accent-ink: #2b2100;
+  --header-bg: #e3350d; --header-ink: #ffffff;
+  --panel: #174c8c; --panel-line: rgba(255,255,255,0.14);
+  --rail-bg: #164783;
+  --ring: #ffcb05;
+  --lane: #174c8c;
+  --tile-radius: 22px;
+}

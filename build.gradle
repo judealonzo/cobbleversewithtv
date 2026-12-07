@@ -1,0 +1,69 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    // MCEF (Minecraft Chromium Embedded Framework) - renders the TV OS and YouTube
+    maven {
+        url = uri('https://mcef-download.cinemamod.com/repositories/releases')
+    }
+}
+
+loom {
+    // Keeps client-only code (rendering, MCEF, screens) out of the dedicated server.
+    splitEnvironmentSourceSets()
+
+    mods {
+        "pixeltv" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // Compile against the MCEF API; the MCEF mod itself is installed separately by players.
+    modCompileOnly "com.cinemamod:mcef:${project.mcef_version}"
+    modRuntimeOnly "com.cinemamod:mcef-fabric:${project.mcef_version}"
+    // Ship MCEF inside the JudeTV jar (Fabric "jar-in-jar"), so players only install one mod.
+    // MCEF is LGPL-2.1 and is included unmodified as its own nested jar; if a player also has
+    // MCEF installed separately, Fabric just loads the newer of the two.
+    include "com.cinemamod:mcef-fabric:${project.mcef_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}

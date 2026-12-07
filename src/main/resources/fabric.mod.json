@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "pixeltv",
+  "version": "${version}",
+  "name": "JudeTV",
+  "description": "A placeable 3x2 smart TV running JudeTV OS with a YouTube app and a world-weather app. Everything on screen (menus, cursor, video time) is server-authoritative, so every player sees the same thing at the same time.",
+  "authors": [
+    "Jude"
+  ],
+  "license": "MIT",
+  "icon": "assets/pixeltv/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.pixeltv.PixelTv"
+    ],
+    "client": [
+      "com.pixeltv.client.PixelTvClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "pixeltv.client.mixins.json",
+      "environment": "client"
+    },
+    {
+      "config": "pixeltv.mcef.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "recommends": {
+    "mcef": ">=2.1.6"
+  },
+  "custom": {
+    "pixeltv:note": "MCEF (the in-game Chromium browser, LGPL-2.1, by CinemaMod) is bundled inside this jar and only loads on clients."
+  }
+}

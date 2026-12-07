@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "pixeltv:block/tv_part" }
+  }
+}
