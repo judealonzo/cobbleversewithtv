@@ -71,6 +71,10 @@ public class PixelTvClient implements ClientModInitializer {
         BlockEntityRendererFactories.register(ModRegistry.TV_BLOCK_ENTITY, TvRenderer::new);
         PixelTv.clientHooks = new Hooks();
 
+        // The server asks which JudeTV we have while we connect (too old = turned away with how to update).
+        net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking.registerGlobalReceiver(
+                com.pixeltv.net.VersionCheck.QueryS2C.ID, (payload, context) -> context.responseSender().sendPacket(
+                        new com.pixeltv.net.VersionCheck.ReplyC2S(com.pixeltv.update.Updates.installedVersion())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.ClockPongS2C.ID,
                 (p, ctx) -> ClientClock.onPong(p.clientMs(), p.serverMs()));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.WebInputS2C.ID, (p, ctx) -> TvClientManager.onWebInput(p));

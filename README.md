@@ -92,6 +92,13 @@ build yourself first (download its jar from the release page) and then untick it
   take effect on the next start. That's a Minecraft/Java limit.
 * `/judetv check` looks for an update now, `/judetv version` shows what's running.
 
+**Out-of-date players can't join.** While someone connects, the server asks which JudeTV their
+game has; if it's older than `minClientVersion` in `config/pixeltv-server.json` (default
+`1.10.0`) they're turned away with a message saying how to update (restart and click Install if
+they have 1.8+, otherwise the download link). JudeTV before 1.10 can't answer, so it counts as
+too old. Raise `minClientVersion` whenever a release must be had by everyone; `""` turns the
+check off.
+
 **Dedicated servers** update the same way by themselves: the new jar is downloaded and swapped
 in when the server stops, so a normal restart loads it, and operators get a chat note. Turn it
 off with `"autoUpdate": false` in `config/pixeltv-server.json` (players: `config/pixeltv-client.json`).

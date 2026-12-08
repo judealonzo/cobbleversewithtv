@@ -25,6 +25,7 @@ public class PixelTv implements ModInitializer {
         ServerConfig.load();
         ModRegistry.init();
         ServerNet.register();
+        com.pixeltv.net.VersionCheck.register();
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ServerNet.forget(handler.player.getUuid()));
         try {
             com.pixeltv.update.ServerUpdater.init();
