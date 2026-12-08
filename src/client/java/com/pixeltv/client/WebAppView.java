@@ -4,7 +4,7 @@ import com.pixeltv.tv.TvState;
 import net.minecraft.util.Identifier;
 
 /**
- * A website app (like anime.nexus) open on one TV: a second Chromium tab that the TV shows instead
+ * A website app (like AniHost) open on one TV: a second Chromium tab that the TV shows instead
  * of the OS page once it has a picture. Like the rest of the TV, it only follows the server's
  * state: it replays everyone's remote
  * presses in order, and if this player is the "leader" it reports the resulting page, highlight

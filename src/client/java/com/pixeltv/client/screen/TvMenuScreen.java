@@ -3,11 +3,7 @@ package com.pixeltv.client.screen;
 import com.pixeltv.block.TvBlockEntity;
 import com.pixeltv.client.ClientConfig;
 import com.pixeltv.client.TvClientManager;
-import com.pixeltv.net.Payloads;
-import com.pixeltv.tv.RemoteButton;
-import com.pixeltv.tv.TvOs;
 import com.pixeltv.tv.TvState;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -15,16 +11,13 @@ import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
-import java.util.Locale;
-
-/** What you get when you right-click a TV. */
+/** What you get when you right-click a TV. Everything here is just for you; the remote does the rest. */
 public class TvMenuScreen extends Screen {
-    private static final int PANEL_W = 220, PANEL_H = 252;
+    private static final int PANEL_W = 220;
     private final BlockPos pos;
-    private ButtonWidget powerButton;
+    private int panelH = 160;
     private ButtonWidget qualityButton;
     private ButtonWidget ownToggle;
-    private TvVolumeSlider tvVolume;
     private OwnVolumeSlider ownVolume;
 
     public TvMenuScreen(BlockPos pos) {
@@ -39,53 +32,51 @@ public class TvMenuScreen extends Screen {
 
     @Override
     protected void init() {
-        int x = width / 2 - 100, y = height / 2 - PANEL_H / 2 + 24;
-        TvState s = state();
         ClientConfig cfg = ClientConfig.get();
+        boolean own = cfg.ownVolume;
+        panelH = own ? 214 : 190;
+        int x = width / 2 - 100, y0 = height / 2 - panelH / 2, y = y0 + 24;
         addDrawableChild(ButtonWidget.builder(Text.literal("Open remote"),
                 b -> open(TvControlScreen.Mode.REMOTE)).dimensions(x, y, 200, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Zoom to TV"),
                 b -> open(TvControlScreen.Mode.ZOOM)).dimensions(x, y + 24, 98, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Fullscreen"),
                 b -> open(TvControlScreen.Mode.FULLSCREEN)).dimensions(x + 102, y + 24, 98, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("◀"), b -> tilt(-TvOs.TILT_STEP))
-                .dimensions(x, y + 56, 30, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("▶"), b -> tilt(TvOs.TILT_STEP))
-                .dimensions(x + 170, y + 56, 30, 20).build());
 
-        // Volume: the TV's (shared with everyone) and, optionally, your own (only you hear it).
-        tvVolume = addDrawableChild(new TvVolumeSlider(x, y + 84, s == null ? 50 : s.volume));
-        ownToggle = addDrawableChild(ButtonWidget.builder(Text.empty(), b -> toggleOwnVolume())
-                .dimensions(x, y + 112, 200, 20).build());
-        ownVolume = addDrawableChild(new OwnVolumeSlider(x, y + 136, cfg.ownVolumeLevel));
+        // Your own volume (only you hear it). The TV's volume for everyone is on the remote.
+        ownToggle = addDrawableChild(ButtonWidget.builder(Text.literal("My own volume: " + (own ? "on" : "off")),
+                b -> toggleOwnVolume()).dimensions(x, y + 52, 200, 20).build());
+        ownToggle.setTooltip(net.minecraft.client.gui.tooltip.Tooltip.of(Text.literal(own
+                ? "Only you hear this volume. Turn off to go back to the TV's volume."
+                : "Set your own volume for this TV. Only you hear it.")));
+        int next = y + 80;
+        if (own) {
+            ownVolume = addDrawableChild(new OwnVolumeSlider(x, y + 76, cfg.ownVolumeLevel));
+            next = y + 104;
+        } else {
+            ownVolume = null;
+        }
+        // How dark the room gets around the TV in "Zoom to TV" (your view only).
+        DimSlider dim = addDrawableChild(new DimSlider(x, next + 4, cfg.zoomDim));
+        dim.setTooltip(net.minecraft.client.gui.tooltip.Tooltip.of(Text.literal(
+                "(just for you) How dark everything around the TV gets in Zoom to TV.")));
+        next += 32;
 
-        powerButton = addDrawableChild(ButtonWidget.builder(Text.literal("Power"), b -> {
-            if (ClientPlayNetworking.canSend(Payloads.InputC2S.ID)) {
-                ClientPlayNetworking.send(new Payloads.InputC2S(pos, RemoteButton.POWER.ordinal()));
-            }
-        }).dimensions(x, y + 176, 98, 20).build());
         // Just for you: 720p is much lighter if the TV makes your game lag.
         qualityButton = addDrawableChild(ButtonWidget.builder(Text.empty(), b -> toggleQuality())
-                .dimensions(x + 102, y + 176, 98, 20).build());
+                .dimensions(x, next, 98, 20).build());
         refreshQuality();
         // If the picture ever goes black or freezes: make a fresh one right away (just for you).
         addDrawableChild(ButtonWidget.builder(Text.literal("Reload picture"), b -> TvClientManager.reloadScreen(pos))
                 .tooltip(net.minecraft.client.gui.tooltip.Tooltip.of(Text.literal(
-                        "Picture black or stuck? This reloads it on your screen only. It catches up with everyone else.")))
-                .dimensions(x, y + 200, 98, 20).build());
+                        "(just for you) Reload if picture is black or stuck. Syncs back to everyone else.")))
+                .dimensions(x + 102, next, 98, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Done"), b -> close())
-                .dimensions(x + 102, y + 200, 98, 20).build());
-        refreshOwn();
+                .dimensions(x, next + 24, 200, 20).build());
     }
 
     private void open(TvControlScreen.Mode mode) {
         if (client != null) client.setScreen(new TvControlScreen(pos, mode));
-    }
-
-    private void tilt(float delta) {
-        TvState s = state();
-        if (s == null || !ClientPlayNetworking.canSend(Payloads.TiltC2S.ID)) return;
-        ClientPlayNetworking.send(new Payloads.TiltC2S(pos, s.tilt + delta));
     }
 
     private static boolean lowQuality() {
@@ -110,44 +101,22 @@ public class TvMenuScreen extends Screen {
         refreshQuality();
     }
 
-    /** Your own volume on/off. It starts at the TV's volume, so nothing jumps when you turn it on. */
+    /**
+     * Your own volume on/off. It starts at the TV's volume, so nothing jumps when you turn it on;
+     * the slider only shows while it's on.
+     */
     private void toggleOwnVolume() {
         ClientConfig cfg = ClientConfig.get();
         cfg.ownVolume = !cfg.ownVolume;
         TvState s = state();
-        if (cfg.ownVolume && s != null) {
-            cfg.ownVolumeLevel = s.volume;
-            ownVolume.set(s.volume);
-        }
+        if (cfg.ownVolume && s != null) cfg.ownVolumeLevel = s.volume;
         ClientConfig.save();
-        refreshOwn();
-    }
-
-    private void refreshOwn() {
-        boolean on = ClientConfig.get().ownVolume;
-        ownToggle.setMessage(Text.literal("My own volume (just me): " + (on ? "On" : "Off")));
-        ownVolume.active = on;
-        ownVolume.refresh();
-    }
-
-    /** Whether this player may change the TV for everyone (the remote can be locked to its owner). */
-    private boolean canControl(TvState s) {
-        if (s == null) return false;
-        if (!s.locked) return true;
-        if (client == null || client.player == null) return false;
-        return client.player.getUuid().equals(s.owner) || client.player.hasPermissionLevel(2);
+        clearAndInit();
     }
 
     @Override
     public void tick() {
-        TvState s = state();
-        if (s == null) {
-            close();
-            return;
-        }
-        powerButton.setMessage(Text.literal(s.powered ? "Turn off" : "Turn on"));
-        tvVolume.active = canControl(s);
-        tvVolume.follow(s);
+        if (state() == null) close();
     }
 
     @Override
@@ -159,22 +128,14 @@ public class TvMenuScreen extends Screen {
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
         // A light panel instead of the usual blur so you can still see the TV behind the menu.
-        int x0 = width / 2 - PANEL_W / 2, y0 = height / 2 - PANEL_H / 2;
-        context.fill(x0, y0, x0 + PANEL_W, y0 + PANEL_H, 0xC0111214);
+        int x0 = width / 2 - PANEL_W / 2, y0 = height / 2 - panelH / 2;
+        context.fill(x0, y0, x0 + PANEL_W, y0 + panelH, 0xC0111214);
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
-        int cx = width / 2, y0 = height / 2 - PANEL_H / 2, y = y0 + 24;
-        context.drawCenteredTextWithShadow(textRenderer, "JudeTV", cx, y0 + 9, 0xFFFFFF);
-        TvState s = state();
-        if (s != null) {
-            String tilt = String.format(Locale.ROOT, "Screen tilt: %.1f°", s.tilt);
-            context.drawCenteredTextWithShadow(textRenderer, tilt, cx, y + 62, 0xDDDDDD);
-        }
-        String hint = ClientConfig.get().ownVolume ? "Only you hear your own volume" : "Off: you hear the TV's volume";
-        context.drawCenteredTextWithShadow(textRenderer, hint, cx, y + 160, 0x9AA0A6);
+        context.drawCenteredTextWithShadow(textRenderer, "JudeTV", width / 2, height / 2 - panelH / 2 + 9, 0xFFFFFF);
     }
 
     @Override
@@ -184,51 +145,26 @@ public class TvMenuScreen extends Screen {
 
     // ================================================================== sliders
 
-    /** The TV's volume for everyone (synced through the server, like the remote's volume buttons). */
-    private final class TvVolumeSlider extends SliderWidget {
-        private int lastSent;
-        private long lastSentAt = 0, lastTouched = 0;
-
-        TvVolumeSlider(int x, int y, int volume) {
-            super(x, y, 200, 20, Text.empty(), volume / 100.0);
-            lastSent = volume;
+    /** Zoom dimming, 0-90% in steps of 10 (saved in config/pixeltv-client.json). */
+    private static final class DimSlider extends SliderWidget {
+        DimSlider(int x, int y, int dim) {
+            super(x, y, 200, 20, Text.empty(), Math.max(0, Math.min(90, dim)) / 90.0);
             updateMessage();
         }
 
         int level() {
-            return (int) Math.round(value * 100);
+            return (int) Math.round(value * 9) * 10;
         }
 
         @Override
         protected void updateMessage() {
-            setMessage(Text.literal("TV volume (everyone): " + level() + "%"));
+            int d = level();
+            setMessage(Text.literal("Zoom dimming: " + (d == 0 ? "off" : d + "%")));
         }
 
         @Override
         protected void applyValue() {
-            lastTouched = System.currentTimeMillis();
-            send(false);
-        }
-
-        private void send(boolean force) {
-            long now = System.currentTimeMillis();
-            int v = level();
-            if (v == lastSent || (!force && now - lastSentAt < 120)) return;
-            if (!ClientPlayNetworking.canSend(Payloads.VolumeC2S.ID)) return;
-            lastSent = v;
-            lastSentAt = now;
-            ClientPlayNetworking.send(new Payloads.VolumeC2S(pos, v));
-        }
-
-        void follow(TvState s) {
-            // Send the last bit of a drag that the throttle held back, then follow the TV again
-            // (someone else may be changing it with their remote).
-            send(true);
-            if (System.currentTimeMillis() - lastTouched > 1000 && level() != s.volume) {
-                value = s.volume / 100.0;
-                lastSent = s.volume;
-                updateMessage();
-            }
+            ClientConfig.get().zoomDim = level(); // saved when the menu closes
         }
     }
 
@@ -239,20 +175,9 @@ public class TvMenuScreen extends Screen {
             updateMessage();
         }
 
-        void set(int volume) {
-            value = Math.max(0, Math.min(100, volume)) / 100.0;
-            updateMessage();
-        }
-
-        void refresh() {
-            updateMessage();
-        }
-
         @Override
         protected void updateMessage() {
-            boolean on = ClientConfig.get().ownVolume;
-            setMessage(Text.literal(on ? "My volume (just me): " + (int) Math.round(value * 100) + "%"
-                    : "My volume: using the TV's"));
+            setMessage(Text.literal("My volume: " + (int) Math.round(value * 100) + "%"));
         }
 
         @Override

@@ -345,9 +345,19 @@ public final class TvOs {
         else settingsTab(b);
     }
 
+    /** Whether the home screen shows YouTube's "Continue watching" row (YouTube picked in the dock, with history). */
+    public static boolean showsContinueWatching(TvState s) {
+        TvApps.App app = TvApps.get(s.appIndex);
+        return app.id().equals(TvApps.YOUTUBE) && !s.history.isEmpty();
+    }
+
+    /**
+     * Home: the app dock along the bottom. With YouTube picked (and something watched), its
+     * "Continue watching" videos fill the area above the dock; Up goes into them.
+     */
     private void homeTab(RemoteButton b) {
         int apps = TvApps.APPS.size();
-        if (s.homeRow == 1 && (s.history.isEmpty() || "jude".equals(s.layout))) s.homeRow = 0;
+        if (s.homeRow == 1 && !showsContinueWatching(s)) s.homeRow = 0;
         if (s.homeRow == 0) {
             switch (b) {
                 case LEFT -> {
@@ -355,11 +365,12 @@ public final class TvOs {
                     else s.railFocused = true;
                 }
                 case RIGHT -> s.appIndex = Math.min(apps - 1, s.appIndex + 1);
-                case DOWN -> {
-                    // Jude's layout has no "continue watching" row under the app dock.
-                    if (!s.history.isEmpty() && !"jude".equals(s.layout)) {
+                case UP -> {
+                    if (showsContinueWatching(s)) {
                         s.homeRow = 1;
                         s.historyIndex = clamp(s.historyIndex, s.history.size());
+                    } else {
+                        changed = false;
                     }
                 }
                 case OK -> openApp(s.appIndex);
@@ -373,7 +384,7 @@ public final class TvOs {
                     else s.railFocused = true;
                 }
                 case RIGHT -> s.historyIndex = Math.min(s.history.size() - 1, s.historyIndex + 1);
-                case UP, BACK -> s.homeRow = 0;
+                case DOWN, BACK -> s.homeRow = 0;
                 case OK -> {
                     TvState.HistoryEntry h = s.history.get(clamp(s.historyIndex, s.history.size()));
                     openApp(TvApps.APPS.indexOf(TvApps.byId(TvApps.YOUTUBE)));
@@ -428,13 +439,8 @@ public final class TvOs {
             case THEME -> {
                 s.theme = s.nextTheme(dir);
             }
-            case LAYOUT -> {
-                s.layout = s.nextLayout(dir);
-            }
-            case VOLUME -> setVolume(s.volume + dir * 5);
             case TILT -> applyTilt(s.tilt + dir * TILT_STEP);
             case CLEAN -> s.cleanPicture = !s.cleanPicture;
-            case DIM -> s.dim = Math.max(0, Math.min(90, s.dim + dir * 10));
             case LOCK -> {
                 if (who.admin()) {
                     s.locked = !s.locked;
@@ -499,13 +505,13 @@ public final class TvOs {
     }
 
     /**
-     * A website app (like anime.nexus). The server can't see the page, so presses are recorded
+     * A website app (like AniHost). The server can't see the page, so presses are recorded
      * as events that every player's browser replays the same way; the leader's browser then
      * reports the resulting page / highlight / video time so everyone stays together.
      */
     private void web(RemoteButton b) {
         TvApps.App app = TvApps.byId(s.appId);
-        if (app != null && app.mouse()) {
+        if (app != null && app.mouseOnly()) {
             // Browsed with the mouse and keyboard in fullscreen; the remote only does TV things
             // (Home, power, volume), which are handled before we get here.
             changed = false;
@@ -766,7 +772,7 @@ public final class TvOs {
     private void handleText(int op, String text) {
         if (inWebApp()) {
             TvApps.App app = TvApps.byId(s.appId);
-            if (app != null && app.mouse()) return; // typed straight into the browser instead
+            if (app != null && app.mouseOnly()) return; // typed straight into the browser instead
             // Typing into the website (search boxes etc.): every browser types the same keys.
             String clean = text == null ? "" : text.replaceAll("\\p{Cntrl}", "");
             becomeWebLeader();

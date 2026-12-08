@@ -26,8 +26,6 @@ public final class TvState {
     public enum YtView { HOME, HISTORY }
 
     public static final String[] THEMES = {"interface", "trainer", "midnight"};
-    /** Home screen layouts: "claude" = side rail + app row; "jude" = big preview + app dock at the bottom. */
-    public static final String[] LAYOUTS = {"claude", "jude"};
     public static final float MIN_TILT = -15f, MAX_TILT = 35f;
     public static final int MAX_HISTORY = 15;
     public static final int MAX_SHELVES = 8;
@@ -67,7 +65,6 @@ public final class TvState {
     // ---------------------------------------------------------------- settings (saved)
     public boolean powered = false;
     public String theme = THEMES[0];
-    public String layout = LAYOUTS[0];
     public int volume = 60;
     public boolean muted = false;
     public float tilt = 8f;
@@ -78,8 +75,6 @@ public final class TvState {
      * with the remote or zoomed in (keeps its real colours and frame rate). Off if it misbehaves.
      */
     public boolean cleanPicture = true;
-    /** How dark the room gets in "Zoom to TV" (percent). */
-    public int dim = 60;
     public boolean captions = false;
     public UUID owner = null;
     public String ownerName = "";
@@ -89,7 +84,7 @@ public final class TvState {
     public Screen screen = Screen.LAUNCHER;
     public boolean railFocused = false;
     public int railIndex = 0;          // 0 = Home tab, 1 = Settings tab
-    public int homeRow = 0;            // 0 = app row, 1 = continue watching
+    public int homeRow = 0;            // 0 = app dock, 1 = YouTube's continue-watching row above it
     public int appIndex = 0;
     public int historyIndex = 0;
     public int settingsIndex = 0;
@@ -238,12 +233,6 @@ public final class TvState {
         toastsClearedAtMs = nowMs;
     }
 
-    public String nextLayout(int dir) {
-        int i = 0;
-        for (int k = 0; k < LAYOUTS.length; k++) if (LAYOUTS[k].equals(layout)) i = k;
-        return LAYOUTS[Math.floorMod(i + dir, LAYOUTS.length)];
-    }
-
     public String nextTheme(int dir) {
         int i = 0;
         for (int k = 0; k < THEMES.length; k++) if (THEMES[k].equals(theme)) i = k;
@@ -265,14 +254,12 @@ public final class TvState {
     public void writeNbt(NbtCompound n, boolean includeContent) {
         n.putBoolean("powered", powered);
         n.putString("theme", theme);
-        n.putString("layout", layout);
         n.putInt("volume", volume);
         n.putBoolean("muted", muted);
         n.putFloat("tilt", tilt);
         n.putBoolean("autoplay", autoplay);
         n.putBoolean("locked", locked);
         n.putBoolean("cleanPicture", cleanPicture);
-        n.putInt("dim", dim);
         n.putBoolean("captions", captions);
         if (owner != null) n.putUuid("owner", owner);
         n.putString("ownerName", ownerName);
@@ -377,14 +364,12 @@ public final class TvState {
         powered = n.getBoolean("powered");
         theme = n.contains("theme") ? n.getString("theme") : THEMES[0];
         if (!java.util.Arrays.asList(THEMES).contains(theme)) theme = THEMES[0];
-        layout = n.contains("layout") ? n.getString("layout") : LAYOUTS[0];
         volume = n.contains("volume") ? n.getInt("volume") : 60;
         muted = n.getBoolean("muted");
         tilt = n.contains("tilt") ? n.getFloat("tilt") : 8f;
         autoplay = !n.contains("autoplay") || n.getBoolean("autoplay");
         locked = n.getBoolean("locked");
         cleanPicture = !n.contains("cleanPicture") || n.getBoolean("cleanPicture");
-        dim = n.contains("dim") ? n.getInt("dim") : 60;
         captions = n.getBoolean("captions");
         owner = n.containsUuid("owner") ? n.getUuid("owner") : null;
         ownerName = n.getString("ownerName");
@@ -451,6 +436,17 @@ public final class TvState {
         webAnchorPos = n.getDouble("webAnchorPos");
         webAnchorMs = n.getLong("webAnchorMs");
         weather = n.contains("weather", NbtElement.COMPOUND_TYPE) ? WeatherInfo.fromNbt(n.getCompound("weather")) : null;
+        if (TvApps.RETIRED.contains(appId)) {
+            // This TV was left on an app that's gone (Anime Nexus, replaced by AniHost).
+            appId = "";
+            if (screen == Screen.APP) screen = Screen.LAUNCHER;
+            webUrl = "";
+            webHistory = new ArrayList<>();
+            webEvents = new ArrayList<>();
+            webLeader = null;
+            webFocus = "";
+            webVideoKey = "";
+        }
 
         toasts = new ArrayList<>();
         NbtList tl = n.getList("toasts", NbtElement.COMPOUND_TYPE);
@@ -500,7 +496,6 @@ public final class TvState {
         o.addProperty("powered", powered);
         o.addProperty("poweredAt", poweredAtMs);
         o.addProperty("theme", theme);
-        o.addProperty("layout", layout);
         o.addProperty("volume", volume);
         o.addProperty("muted", muted);
         o.addProperty("webLeaderName", webLeaderName);
@@ -509,7 +504,6 @@ public final class TvState {
         o.addProperty("autoplay", autoplay);
         o.addProperty("locked", locked);
         o.addProperty("cleanPicture", cleanPicture);
-        o.addProperty("dim", dim);
         o.addProperty("ownerName", ownerName);
         o.addProperty("osName", TvSetting.OS_NAME);
         o.addProperty("osVersion", TvSetting.OS_VERSION);

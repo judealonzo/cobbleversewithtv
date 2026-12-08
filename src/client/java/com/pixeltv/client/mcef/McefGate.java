@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class McefGate {
     private static final Map<CefBrowser, TvBrowser> BROWSERS = new ConcurrentHashMap<>();
-    /** Website apps (anime.nexus etc.), keyed by their own Chromium tab. */
+    /** Website apps (AniHost etc.), keyed by their own Chromium tab. */
     private static final Map<CefBrowser, TvWebApp> WEB = new ConcurrentHashMap<>();
     private static volatile boolean available = false;
     private static boolean hooked = false;

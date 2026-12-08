@@ -186,7 +186,7 @@ final class TvBrowser implements TvScreen {
     }
 
     @Override
-    public void setWebApp(@org.jetbrains.annotations.Nullable String appUrl, String currentUrl, boolean mouse) {
+    public void setWebApp(@org.jetbrains.annotations.Nullable String appUrl, String currentUrl, boolean mouse, boolean remote) {
         if (closed) return;
         if (appUrl == null) {
             if (web != null) {
@@ -199,7 +199,7 @@ final class TvBrowser implements TvScreen {
         if (web != null && web.appUrl.equals(appUrl)) return;
         if (web != null) web.close();
         // Someone may already be deep in the site (you walked up mid-episode): start there.
-        web = new TvWebApp(pos, appUrl, currentUrl == null || currentUrl.isEmpty() ? appUrl : currentUrl, mouse);
+        web = new TvWebApp(pos, appUrl, currentUrl == null || currentUrl.isEmpty() ? appUrl : currentUrl, mouse, remote);
         setWebReady(false);
     }
 

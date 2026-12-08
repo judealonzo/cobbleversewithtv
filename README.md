@@ -1,6 +1,6 @@
 # JudeTV — a synced smart TV for Minecraft 1.21.1 (Fabric)
 
-Current version: **JudeTV OS 1.8** (mod `1.8.0`). From 1.8 on, JudeTV **updates itself from
+Current version: **JudeTV OS 1.9** (mod `1.9.0`). From 1.8 on, JudeTV **updates itself from
 GitHub releases** (see [Updates](#updates-publishing-a-new-version)). The mod id is still `pixeltv` so TVs placed
 with earlier builds keep working (`/give @s pixeltv:tv`, `/give @s pixeltv:remote`).
 
@@ -15,11 +15,13 @@ at the same second.
 
 | Feature | How |
 |---|---|
-| 3×2 TV block, tilts forward/back (−15° to +35°) | Right-click menu ◀ ▶, or **Settings → Screen tilt** on the TV |
+| 3×2 TV block, tilts forward/back (−15° to +35°) | **Settings → Screen tilt** on the TV |
+| Mining | Fastest with a pickaxe; anything else (or your hand) mines it at normal speed, and it always drops |
 | Hangs on a wall automatically, stands on a foot otherwise | Looks at the block behind the TV |
-| TV OS with a side rail (Home, Settings) | Home: scrolling app row. Settings: theme, layout, volume, tilt, zoom dimming, shader picture fix, remote lock, about (+ all the controls) |
+| TV OS with a side rail (Home, Settings) | Home: big preview of the picked app + app dock along the bottom. Settings: theme, tilt, shader picture fix, remote lock, about (+ all the controls). Volume is on the remote |
 | Settings need OK to edit | Up/Down picks a row, **OK** starts editing, ◀ ▶ change it, OK or Back finishes. Left (not editing) goes back to the side menu |
-| Two home layouts | **Settings → Layout**: *Claude's version* (side rail + app row + Continue watching) or *Jude's version* (big preview + name/description + dock at the bottom; the selected app pops out and pushes the others aside) |
+| Home screen | Big preview + name/description on top, dock at the bottom (the selected app pops out and pushes the others aside) |
+| Continue watching (YouTube) | With **YouTube** picked in the dock, your YouTube history replaces the preview (with how far you got). **Up** goes into it, ◀ ▶ pick, **OK** resumes, **Down** goes back to the apps |
 | Themes (launcher only) | **Interface (Default)** slate black & white, **Trainer** (flat blue/yellow/red), **Midnight**. Apps keep their own look |
 | App launch animation | Selected tile zooms, screen dips to black, app fades in |
 | CRT switch-off | Power off collapses the picture to a bright line, then a dot |
@@ -29,11 +31,11 @@ at the same second.
 | Captions | **CC** on the remote (C on the keyboard), the CC button in the player, or YouTube → Settings |
 | Volume bar | Slides down from the top while the volume changes, then slides back up |
 | Weather app | The real weather of your world at the TV: condition, temperature for the biome, in-game time and day, moon phase, the Cobblemon **Moon Ball** catch bonus for tonight's moon, and an exact 6-hour forecast from Minecraft's own weather timers |
-| Anime Nexus app | Opens <https://anime.nexus> on the TV, browsed with your mouse and keyboard in fullscreen; everyone near the TV sees the same page and the same moment of the episode (see "Website apps" below) |
+| AniHost app | Opens <https://anihosts.xyz> (anime, no ads) on the TV. Drive it with the **remote** like YouTube (arrows move a highlight, OK clicks), or press **F** for your mouse and keyboard; everyone near the TV sees the same page and the same moment of the episode (see "Website apps" below) |
 | Placeholder apps | Arcade and Web open a "coming soon" screen |
-| Right-click menu | Open remote · Zoom to TV · Fullscreen · Tilt · **TV volume (everyone)** · **My own volume (just me)** · Power · **Picture: 1080p / 720p (just me)** |
+| Right-click menu (just for you) | Open remote · Zoom to TV · Fullscreen · **My own volume: on/off** (+ **My volume** slider while it's on) · **Zoom dimming** · **Picture: 1080p / 720p** · **Reload picture** |
 | My own volume | In the right-click menu: turn **My own volume** on and pick a level that only you hear (on every TV, saved in `config/pixeltv-client.json`). Others still hear the TV's volume. Turn it off to go back to the TV's volume. The TV's mute still mutes it |
-| Zoom to TV | Turns your camera to the screen and narrows the view so the TV fills ~70% of it, and dims the room around it (Settings → Zoom dimming) |
+| Zoom to TV | Turns your camera to the screen and narrows the view so the TV fills ~70% of it, and dims the room around it (right-click menu → **Zoom dimming**, your view only) |
 | No block outline | The black selection box isn't drawn over the TV (the crack animation still shows while you mine it) |
 | Fullscreen | The TV picture fills your game window |
 | TV Remote item | Right-click a TV to watch; sneak + right-click to pair; right-click the air to use the paired TV |
@@ -140,7 +142,7 @@ You can also click the buttons on the on-screen remote.
 ## How the multiplayer sync works
 
 1. **One source of truth.** The TV's whole state (power, screen, cursor position, search text,
-   lists, current video, play/pause, volume, tilt, theme, layout) lives in the TV block entity
+   lists, current video, play/pause, volume, tilt, theme) lives in the TV block entity
    **on the server** (`TvState`). Clients never change it.
 2. **Every press goes to the server.** A remote/keyboard/controller press sends a packet; the
    server runs the TV OS logic (`TvOs`) and the result is broadcast with the vanilla block-entity
@@ -175,7 +177,7 @@ You can also click the buttons on the on-screen remote.
 * **The TV restarts its own picture** when Chromium's tab crashes (out of memory, or a graphics
   hiccup when alt-tabbing on some systems), stops answering for 5 seconds, or its picture stops
   updating (black or frozen) for 5 seconds. It comes back on its own and catches up with everyone
-  else (log line: `JudeTV: restarting the picture of the TV ...`). The website app (Anime Nexus) is
+  else (log line: `JudeTV: restarting the picture of the TV ...`). The website app (AniHost) is
   checked the same way.
 * When the game renders slowly (minimized, alt-tabbed or lagging), JudeTV gives Chromium extra
   turns from the game tick so the TVs don't stall.
@@ -204,25 +206,27 @@ You can also click the buttons on the on-screen remote.
   the MCEF build for 1.21.1 has no setting to raise it. Videos are smooth at 30 fps; 60 fps
   YouTube videos play at 30 on the TV.
 
-## Website apps (Anime Nexus)
+## Website apps (AniHost)
 
-Anime Nexus is a real website in its own in-game browser tab, and the only app you drive with
-your own **mouse and keyboard** instead of the remote:
+AniHost (<https://anihosts.xyz>) is a real website in its own in-game browser tab. It works two
+ways, and you can switch any time:
 
-* Opening it puts you into **fullscreen**, where the site works like in a normal browser: move,
-  click, scroll, type. **Esc** leaves fullscreen so you can just watch (or use Zoom to TV);
-  **F** or the remote's fullscreen button goes back in.
-* The remote's arrows/OK/play buttons do nothing inside Anime Nexus. **Home**, **power**,
-  **volume** and **mute** still work, and the volume bar shows over the site.
-* **Back and forward** work like a browser's: the mouse's side buttons, **Alt + ←/→**, or the
-  remote's **Back** button. Everyone watching goes back with you.
-* **Sync:** your mouse and keyboard go to your own TV straight away and are relayed through the
-  server to everyone else's TV, whose copy of the site does exactly the same (every copy is laid
-  out 1280 × 720, so a click lands on the same thing). The person browsing is the *leader*: their
-  TV also reports the page it's on, how far it's scrolled and the episode's time, and the other
-  TVs line up with that (load the same page, seek if more than a second off, gentle speed nudges
-  otherwise, pause while the leader buffers). If the leader walks away or leaves, the next
-  player's TV takes over automatically.
+* **With the remote, like YouTube:** the arrows move a white highlight around the site (cards,
+  episodes, buttons, the player), **OK** clicks it, **Back** goes back a page (and out of the app
+  from its first page), **Play/pause** and **⏪ / ⏩** control the episode. A card's picture,
+  title and badge count as one stop; floating corner buttons and links to other websites
+  (Discord, WhatsApp...) are skipped. Highlight the search box and just type.
+* **With your mouse and keyboard:** press **F** (or Fullscreen) and the site works like a normal
+  browser: move, click, scroll, type. **Esc** goes back to the remote. Back / forward: the mouse's
+  side buttons or **Alt + ←/→**. The highlight hides while you use the mouse.
+* **Home**, **power**, **volume** and **mute** always work, and the volume bar shows over the site.
+* **Sync:** remote presses go through the server and every player's TV replays them; mouse and
+  keyboard input goes to your own TV straight away and is relayed to everyone else's, whose copy
+  of the site does exactly the same (every copy is laid out 1280 × 720, so a click lands on the
+  same thing). The person browsing is the *leader*: their TV also reports the page it's on, how
+  far it's scrolled and the episode's time, and the other TVs line up with that (load the same
+  page, seek if more than a second off, gentle speed nudges otherwise, pause while the leader
+  buffers). If the leader walks away or leaves, the next player's TV takes over automatically.
 * **Passwords stay private:** keys typed into a password box (or into an embedded sign-in frame)
   only go to your own TV, never to the server or other players. Signing in is per player anyway,
   since every player's browser has its own cookies.
@@ -241,22 +245,17 @@ your own **mouse and keyboard** instead of the remote:
   their TV says so on screen with the error, instead of staying white. Every page load also writes
   a short `JudeTV web: page ...` line to the log (title and the start of its text).
 * Popups and new windows are blocked (a same-site "open in new tab" link opens in place).
-* Fake "Please install Ad Blocker Pro / Unlimited to unlock the content" dialogs that ads put over
-  the episode are removed automatically, on every player's TV (`web/kit/pre.js` + `web/kit/clean.js`).
-  On Anime Nexus the ad pins a box over the whole page (fixed, z-index 2147483647) holding a blank
-  frame with the dialog written into it; JudeTV watches blank frames the moment they're added and
-  removes the dialog, its frame and the pinned box (which would otherwise keep catching clicks).
-  It also finds the dialog inside hidden ("closed") shadow roots, and removes empty boxes / blank
-  frames pinned over the page with a huge z-index. Never the player.
+* AniHost has no ads. JudeTV still removes fake "Please install Ad Blocker Pro" style dialogs and
+  empty boxes / blank frames pinned over a page with a huge z-index, on any site, should one ever
+  show up (`web/kit/pre.js` + `web/kit/clean.js`). Never the player.
   Lines starting with `JudeTV web:` in the Minecraft log say what was removed and what clicks
   landed on, to track down any that still get through.
 * What can't work: DRM-protected video (MCEF's Chromium has no Widevine) and sites that block
   embedded browsers.
 
-To add another site, add an `App` with a URL (and `mouse = true` for mouse-and-keyboard browsing)
-in `TvApps.APPS`, plus an icon in `web/icons/` and `APP_STYLE` in `web/os.js`. Without `mouse`,
-a website app is driven with the remote instead: the arrows move a highlight between links
-(`web/kit/remote.js`).
+To add another site, add an `App` with a URL in `TvApps.APPS` (`mouse` = can use mouse and
+keyboard in fullscreen, `remote` = the arrows move a highlight between links,
+`web/kit/remote.js`), plus an icon in `web/icons/` and `APP_STYLE` in `web/os.js`.
 
 ## Shader packs
 

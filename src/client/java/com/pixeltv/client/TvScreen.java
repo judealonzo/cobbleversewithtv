@@ -41,9 +41,10 @@ public interface TvScreen {
      * Open the website app whose home page is {@code appUrl} (starting at
      * {@code currentUrl}), or close it ({@code appUrl} null). Idempotent.
      *
-     * @param mouse browsed with mouse and keyboard (no remote highlight)
+     * @param mouse  can be browsed with mouse and keyboard in fullscreen
+     * @param remote the remote's arrows move a highlight around the site
      */
-    void setWebApp(@org.jetbrains.annotations.Nullable String appUrl, String currentUrl, boolean mouse);
+    void setWebApp(@org.jetbrains.annotations.Nullable String appUrl, String currentUrl, boolean mouse, boolean remote);
 
     @org.jetbrains.annotations.Nullable
     WebAppView webApp();

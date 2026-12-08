@@ -107,7 +107,7 @@ svg { display: block; }
   transition: transform .26s cubic-bezier(.25,1.3,.4,1), height .26s ease, box-shadow .2s; }
 .tile img { position: absolute; left: 50%; top: 50%; width: 58%; transform: translate(-50%, -50%); }
 .tile.app-youtube img { width: 66%; }
-/* Apps whose icon is a full picture (like Anime Nexus) fill the whole tile. */
+/* Apps whose icon is a full picture fill the whole tile. */
 .tile.full img { left: 0; top: 0; width: 100%; height: 100%; transform: none; object-fit: cover; }
 .tile .soon { position: absolute; right: 10px; top: 10px; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px;
   background: rgba(0,0,0,0.45); color: #fff; text-transform: uppercase; letter-spacing: .6px; }
@@ -132,22 +132,8 @@ svg { display: block; }
 .vcard.skeleton .vtitle { background: rgba(255,255,255,0.08); border-radius: 6px; height: 16px; width: 70%; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
-/* ------------------------------------------------------------------ CLAUDE'S VERSION (home) */
-.claude-only, .jude-only { display: none; }
-.layout-claude .claude-only { display: block; }
-.layout-jude .jude-only { display: block; }
-.layout-claude .apps-title { left: 128px; top: 176px; }
-.layout-claude .cw-title { left: 128px; top: 446px; }
-.layout-claude #appsRow { left: 128px; top: 214px; width: 1112px; height: 226px; clip-path: inset(-60px -400px -30px -14px); }
-.layout-claude #appsRow .track { top: 0; height: 222px; padding-left: 8px; align-items: flex-start; padding-top: 22px; }
-.layout-claude #appsRow .app { width: 160px; margin-right: 26px; }
-.layout-claude #appsRow .tile { height: 160px; }
-.layout-claude #appsRow .app.sel .tile { transform: translateY(-12px) scale(1.08); }
-.layout-claude #historyRow { left: 128px; top: 488px; width: 1112px; height: 190px; clip-path: inset(-30px -400px -30px -14px); }
-.layout-claude #historyRow .track { align-items: flex-start; padding-top: 8px; padding-left: 8px; }
-.layout-claude.no-history .cw-title, .layout-claude.no-history #historyRow { display: none; }
-
-/* ------------------------------------------------------------------ JUDE'S VERSION (home) */
+/* ------------------------------------------------------------------ HOME */
+.jude-only { display: block; }
 .layout-jude #banner .scene { opacity: 0; }
 .layout-jude #banner { height: 96px; }
 .jude-hero { position: absolute; left: 128px; top: 104px; width: 1110px; height: 300px; display: flex; gap: 40px; }
@@ -172,8 +158,25 @@ svg { display: block; }
 .layout-jude #dockRow .tile { height: 128px; }
 .layout-jude #dockRow .app .name { display: none; }
 /* The selected app pops out and pushes its neighbours aside (its real width grows, so nothing overlaps). */
-.layout-jude #dockRow .app.sel { width: 184px; margin: 0 22px; }
-.layout-jude #dockRow .app.sel .tile { height: 184px; transform: translateY(-14px); }
+.layout-jude #dockRow .app.cur { width: 184px; margin: 0 22px; }
+.layout-jude #dockRow .app.cur .tile { height: 184px; transform: translateY(-14px); }
+/* Continue watching (YouTube only): takes the place of the big preview while YouTube is picked. */
+.jude-hero, .jude-cw { transition: opacity .22s ease, transform .22s ease; }
+.jude-cw { position: absolute; left: 128px; top: 104px; width: 1112px; height: 300px; opacity: 0; transform: translateY(10px); pointer-events: none; }
+#homeTab.cw .jude-hero { opacity: 0; transform: translateY(-10px); }
+#homeTab.cw .jude-cw { opacity: 1; transform: none; }
+.cw-head { display: flex; align-items: center; gap: 14px; height: 44px; margin-top: 4px; font-size: 30px; font-weight: 1000; }
+.cw-head img { height: 30px; }
+.cw-hint { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; color: var(--text-dim); transition: opacity .2s; }
+#homeTab.cw-in .cw-hint { opacity: 0; }
+#cwRow { left: 0; top: 64px; width: 1112px; height: 236px; clip-path: inset(-30px -400px -30px -14px); }
+#cwRow .track { align-items: flex-start; padding-top: 8px; padding-left: 8px; }
+#cwRow .vcard { width: 304px; margin-right: 22px; }
+#cwRow .vcard .thumb { width: 304px; height: 171px; }
+#cwRow .vcard .vtitle { font-size: 17px; }
+/* While the videos are being picked, the dock steps back a little. */
+#dockRow { transition: opacity .2s; }
+#homeTab.cw-in #dockRow { opacity: .55; }
 .layout-jude #rail { top: 120px; }
 
 /* ------------------------------------------------------------------ settings */
@@ -203,19 +206,6 @@ svg { display: block; }
 .tilt-demo { margin: 26px auto 0; width: 220px; height: 150px; perspective: 500px; }
 .tilt-demo .mini-tv { width: 220px; height: 128px; border-radius: 10px; border: 8px solid #0d0d0f; background: #3a3f47;
   transform-origin: 50% 100%; transition: transform .3s; box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
-.layout-preview { display: flex; gap: 14px; margin-top: 18px; }
-.layout-preview div { flex: 1; height: 104px; border-radius: 10px; border: 3px solid var(--panel-line); position: relative; background: rgba(0,0,0,0.25); }
-.layout-preview div.on { border-color: var(--accent); }
-.layout-preview i { position: absolute; background: rgba(255,255,255,0.5); border-radius: 3px; }
-.layout-preview i.hi { background: var(--accent); }
-.layout-names { display: flex; gap: 14px; margin-top: 8px; font-size: 15px; }
-.layout-names span { flex: 1; text-align: center; }
-.disclaimer { margin-top: 16px; font-size: 15px; font-weight: 700; color: var(--text-dim); }
-.dim-demo { position: relative; margin: 24px auto 0; width: 230px; height: 120px; border-radius: 10px; overflow: hidden;
-  background: linear-gradient(180deg, #7aa6d6, #6d8f5a 70%, #4f6b3c); }
-.dim-demo .shade { position: absolute; inset: 0; background: #000; transition: opacity .3s; }
-.dim-demo .set { position: absolute; left: 50%; top: 50%; width: 118px; height: 68px; transform: translate(-50%, -50%); border-radius: 6px; border: 5px solid #0d0d0f;
-  background: linear-gradient(90deg, #4aa3ff, #ff6fb5); }
 .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin-top: 14px; font-size: 13.5px; line-height: 1.3; }
 .controls div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .controls-head { margin-top: 12px; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 1.2px; opacity: .7; }

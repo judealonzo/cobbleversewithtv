@@ -15,7 +15,7 @@
 <!-- The YouTube player lives outside the scaled UI so it renders at the browser's full resolution. -->
 <div id="videoLayer"></div>
 
-<div id="tv" class="theme-interface layout-claude">
+<div id="tv" class="theme-interface layout-jude">
   <div id="bg"><div class="stripes"></div></div>
 
   <!-- ================= LAUNCHER (Home + Settings tabs) ================= -->
@@ -67,16 +67,9 @@
     </nav>
 
     <section id="homeTab" class="tab">
-      <!-- Claude's version: Roku-style rows -->
-      <div class="claude-only">
-        <h2 class="section-title apps-title"><span>Apps</span></h2>
-        <div class="carousel apps" id="appsRow"><div class="track"></div></div>
-        <h2 class="section-title cw-title"><span>Continue watching</span></h2>
-        <div class="carousel videos" id="historyRow"><div class="track"></div></div>
-      </div>
-      <!-- Jude's version: preview on top, dock at the bottom -->
+      <!-- Preview on top, dock at the bottom -->
       <div class="jude-only">
-        <div class="jude-hero">
+        <div class="jude-hero" id="judeHero">
           <div class="jude-preview" id="judePreview"></div>
           <div class="jude-info">
             <h1 id="judeName"></h1>
@@ -84,6 +77,12 @@
             <p id="judeDesc"></p>
             <div class="jude-tag" id="judeTag"></div>
           </div>
+        </div>
+        <!-- YouTube picked in the dock (and something watched): its Continue watching row -->
+        <div class="jude-cw" id="judeCw">
+          <div class="cw-head"><img src="icons/youtube-logo.png" alt=""><span>Continue watching</span>
+            <span class="cw-hint" id="cwHint"><span class="kc">&#9650;</span> Pick a video</span></div>
+          <div class="carousel videos" id="cwRow"><div class="track"></div></div>
         </div>
         <div class="carousel dock" id="dockRow"><div class="lane"></div><div class="track"></div></div>
       </div>

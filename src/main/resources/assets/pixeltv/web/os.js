@@ -29,7 +29,7 @@
   var APP_STYLE = {
     youtube: { bg: '#ffffff', img: 'icons/youtube-logo.png' },
     weather: { bg: '#2f80dd', img: 'icons/weather.png' },
-    animenexus: { bg: '#000000', img: 'icons/animenexus.png', full: true },
+    anihost: { bg: '#141414', img: 'icons/anihost.png' },
     arcade:  { bg: '#f0941f', img: 'icons/arcade.png' },
     web:     { bg: '#5b5fe0', img: 'icons/web.png' }
   };
@@ -99,9 +99,8 @@
 
   // ----------------------------------------------------------------- top-level render
   function render(prev, st) {
-    tv.className = tv.className.replace(/\b(theme|layout)-\S+/g, '').trim();
-    tv.classList.add('theme-' + st.theme, 'layout-' + st.layout);
-    tv.classList.toggle('no-history', !(st.history && st.history.length));
+    tv.className = tv.className.replace(/\btheme-\S+/g, '').trim();
+    tv.classList.add('theme-' + st.theme, 'layout-jude');
 
     if (!st.powered) {
       if (prev && prev.powered) crtOff();
@@ -111,6 +110,8 @@
       return;
     }
     tv.classList.remove('is-off');
+    // Turned back on mid power-off: stop the CRT animation (its glowing dot) from carrying on.
+    clearCrt();
     root.classList.remove('crt-off');
     document.body.classList.remove('crt-glow');
     if ((!prev || !prev.powered) && serverNow() - st.poweredAt < 2500) boot();
@@ -122,7 +123,7 @@
       var fromLauncher = shown === 'launcher';
       if (fromLauncher) {
         // "Fade into the app": the chosen tile grows, the screen dips to black, the app fades in.
-        var t = $('.app.sel', layoutRoot());
+        var t = $('.app.cur', layoutRoot());
         if (t) t.classList.add('launching');
       }
       $('#fade').classList.add('on');
@@ -163,7 +164,7 @@
     $('#webApp').classList.toggle('active', name === 'web');
   }
 
-  function layoutRoot() { return S && S.layout === 'jude' ? $('#dockRow') : $('#appsRow'); }
+  function layoutRoot() { return $('#dockRow'); }
 
   // ----------------------------------------------------------------- boot + CRT power-off
   function boot() {
@@ -174,15 +175,24 @@
     setTimeout(function () { b.classList.remove('on'); }, 2200);
   }
 
+  var crtTimers = [];
+  function clearCrt() {
+    crtTimers.forEach(clearTimeout);
+    crtTimers = [];
+  }
   function crtOff() {
+    clearCrt();
     tv.classList.remove('is-off');
     root.classList.add('crt-off');
-    setTimeout(function () { document.body.classList.add('crt-glow'); }, 520);
-    setTimeout(function () {
+    crtTimers.push(setTimeout(function () {
+      if (S && !S.powered) document.body.classList.add('crt-glow');
+    }, 520));
+    crtTimers.push(setTimeout(function () {
+      crtTimers = [];
       if (S && !S.powered) tv.classList.add('is-off');
       root.classList.remove('crt-off');
       document.body.classList.remove('crt-glow');
-    }, 1450);
+    }, 1450));
   }
 
   // ----------------------------------------------------------------- list helper
@@ -248,48 +258,45 @@
     $('#homeTab').classList.toggle('active', st.railIndex === 0);
     $('#settingsTab').classList.toggle('active', st.railIndex === 1);
     var contentFocused = !railFocused;
-    var appsActive = contentFocused && st.railIndex === 0 && st.homeRow === 0;
 
-    // Claude's version: app row + continue watching
-    var appsTrack = $('#appsRow .track');
-    var tiles = syncList(appsTrack, st.apps, function (a) { return a.id; }, appTile);
-    if (st.layout !== 'jude') {
-      setSel(tiles, st.appIndex, appsActive);
-      appsTrack.style.transform = 'translateX(' + (-rowOffset(st.appIndex, tiles.length, 186, 1112, 2)) + 'px)';
-    }
-
-    var hTrack = $('#historyRow .track');
-    var hist = st.history || [];
-    var cards = syncList(hTrack, hist, function (v) { return v.id + ':' + Math.round(v.resume || 0); }, function (v) { return videoCard(v, { resume: true }); });
-    var histActive = contentFocused && st.railIndex === 0 && st.homeRow === 1;
-    setSel(cards, st.historyIndex, histActive);
-    hTrack.style.transform = 'translateX(' + (-rowOffset(st.historyIndex, cards.length, 262, 1112, 1)) + 'px)';
-
-    // Jude's version: preview + dock
+    // The app dock: the picked app pops out and stays centred right of the side menu
+    // (unpicked apps take 152px, the popped-out one 228px).
     var dockTrack = $('#dockRow .track');
     var dock = syncList(dockTrack, st.apps, function (a) { return a.id; }, appTile);
-    if (st.layout === 'jude') {
-      setSel(dock, st.appIndex, appsActive);
-      // Unselected apps take 152px, the popped-out one 228px; keep the selected one centred
-      // in the space right of the side menu.
-      var centre = st.appIndex * 152 + 114;
-      dockTrack.style.transform = 'translateX(' + (684 - centre) + 'px)';
-      var app = st.apps[Math.max(0, Math.min(st.apps.length - 1, st.appIndex))];
-      var preview = $('#judePreview');
-      if (preview.dataset.app !== app.id) {
-        preview.dataset.app = app.id;
-        var as = appStyle(app.id);
-        preview.className = 'jude-preview app-' + app.id + (as.full ? ' full' : '');
-        preview.style.setProperty('--tile-bg', as.bg);
-        var pimg = as.big || as.img;
-        preview.innerHTML = pimg ? '<img src="' + pimg + '" alt="">' : '';
-        var n = $('#judeName'), d = $('#judeDesc');
-        n.textContent = app.name; d.textContent = app.description || '';
-        // replay the slide-in
-        [n, d].forEach(function (x) { x.style.animation = 'none'; void x.offsetWidth; x.style.animation = ''; });
-      }
-      $('#judeTag').innerHTML = app.placeholder ? 'Coming soon' : '<span class="kc">OK</span> Open';
+    var appIndex = Math.max(0, Math.min(st.apps.length - 1, st.appIndex));
+    dock.forEach(function (c, i) { c.classList.toggle('cur', i === appIndex); });
+    var centre = appIndex * 152 + 114;
+    dockTrack.style.transform = 'translateX(' + (684 - centre) + 'px)';
+    var app = st.apps[appIndex];
+
+    // YouTube picked with something in its history: "Continue watching" replaces the preview.
+    var hist = st.history || [];
+    var cw = app.id === 'youtube' && hist.length > 0;
+    var cwIn = cw && contentFocused && st.railIndex === 0 && st.homeRow === 1;
+    var appsActive = contentFocused && st.railIndex === 0 && !cwIn;
+    setSel(dock, appIndex, appsActive);
+    var home = $('#homeTab');
+    home.classList.toggle('cw', cw);
+    home.classList.toggle('cw-in', cwIn);
+    var cwTrack = $('#cwRow .track');
+    var cards = syncList(cwTrack, hist, function (v) { return v.id + ':' + Math.round(v.resume || 0); }, function (v) { return videoCard(v, { resume: true }); });
+    setSel(cards, st.historyIndex, cwIn);
+    cwTrack.style.transform = 'translateX(' + (-rowOffset(cwIn ? st.historyIndex : 0, cards.length, 326, 1112, 1)) + 'px)';
+
+    var preview = $('#judePreview');
+    if (preview.dataset.app !== app.id) {
+      preview.dataset.app = app.id;
+      var as = appStyle(app.id);
+      preview.className = 'jude-preview app-' + app.id + (as.full ? ' full' : '');
+      preview.style.setProperty('--tile-bg', as.bg);
+      var pimg = as.big || as.img;
+      preview.innerHTML = pimg ? '<img src="' + pimg + '" alt="">' : '';
+      var n = $('#judeName'), d = $('#judeDesc');
+      n.textContent = app.name; d.textContent = app.description || '';
+      // replay the slide-in
+      [n, d].forEach(function (x) { x.style.animation = 'none'; void x.offsetWidth; x.style.animation = ''; });
     }
+    $('#judeTag').innerHTML = app.placeholder ? 'Coming soon' : '<span class="kc">OK</span> Open';
 
     renderSettings(contentFocused && st.railIndex === 1);
   }
@@ -304,32 +311,12 @@
     ['Z', 'Zoom to TV'], ['F', 'Fullscreen'],
     ['Tab', 'Show remote'], ['Esc', 'Close']
   ];
-  // Anime Nexus is browsed with the mouse and keyboard in fullscreen.
-  var WEB_CONTROLS = [
-    ['Alt + \u2190', 'Back a page'], ['Alt + \u2192', 'Forward a page'],
-    ['Esc', 'Leave fullscreen'], ['F', 'Browse again'],
-    ['Mouse side buttons', 'Back / forward a page', true]
-  ];
-
-  function layoutPreviews(st) {
-    return '<div class="layout-preview">'
-      + '<div class="' + (st.layout === 'claude' ? 'on' : '') + '"><i style="left:8px;top:10px;width:10px;height:70px"></i><i style="left:26px;top:28px;width:22px;height:22px"></i><i class="hi" style="left:54px;top:24px;width:28px;height:28px"></i><i style="left:88px;top:28px;width:22px;height:22px"></i><i style="left:26px;top:66px;width:90px;height:16px;opacity:.5"></i></div>'
-      + '<div class="' + (st.layout === 'jude' ? 'on' : '') + '"><i style="left:8px;top:10px;width:10px;height:70px"></i><i class="hi" style="left:26px;top:10px;width:46px;height:34px"></i><i style="left:78px;top:14px;width:50px;height:8px"></i><i style="left:78px;top:28px;width:40px;height:5px;opacity:.6"></i><i style="left:26px;top:66px;width:16px;height:16px"></i><i class="hi" style="left:48px;top:56px;width:26px;height:26px"></i><i style="left:80px;top:66px;width:16px;height:16px"></i></div>'
-      + '</div><div class="layout-names"><span>Claude\'s version</span><span>Jude\'s version</span></div>'
-      + '<div class="disclaimer">Jude\'s version was made with no help by AI.</div>';
-  }
 
   var SETTING_HELP = {
     THEME: function () { return '<h3>Theme</h3>Changes the colors of the TV OS for everyone watching'; },
-    LAYOUT: function (st) { return '<h3>Layout</h3>How the Home screen is arranged.' + layoutPreviews(st); },
-    VOLUME: function () { return '<h3>Volume</h3>The TV\'s volume for everyone nearby. It gets quieter the further you walk away, and your own Minecraft volume sliders still apply.<br><br>Want it louder or quieter just for you? Right-click the TV and turn on <b>My own volume</b>.'; },
     TILT: function (st) {
       return '<h3>Screen tilt</h3>Tips the screen toward the couch. Positive tilts the top forward, negative tilts it up.'
         + '<div class="tilt-demo"><div class="mini-tv" style="transform: rotateX(' + (st.tilt) + 'deg)"></div></div>';
-    },
-    DIM: function (st) {
-      return '<h3>Zoom dimming</h3>How dark everything around the TV gets when someone uses <b>Zoom to TV</b>. Only that player\'s view changes.'
-        + '<div class="dim-demo"><div class="shade" style="opacity:' + (st.dim / 100) + '"></div><div class="set"></div></div>';
     },
     CLEAN: function (st) {
       return '<h3>Shader picture fix</h3>With a shader pack on, the pack recolours the TV and can make video look choppy. '
@@ -348,9 +335,7 @@
       }
       return '<h3>' + esc(st.osName || 'JudeTV OS') + ' ' + esc(st.osVersion || '') + '</h3>'
         + 'Everything on this screen is shared: what you see is exactly what everyone near this TV sees, down to the second of the video. Made for Minecraft 1.21.1.'
-        + '<div class="controls">' + rows(CONTROLS) + '</div>'
-        + '<div class="controls-head">On Anime Nexus</div>'
-        + '<div class="controls">' + rows(WEB_CONTROLS) + '</div>';
+        + '<div class="controls">' + rows(CONTROLS) + '</div>';
     }
   };
 
@@ -745,6 +730,8 @@
         var cur = st.settings[st.settingsIndex] || {};
         if (st.settingsEditing) h = hint(LR, 'Change') + hint(OK, 'Done');
         else h = (cur.adjustable ? hint(OK, 'Edit') : '') + hint(BACK, 'Menu');
+      } else if ($('#homeTab').classList.contains('cw-in')) {
+        h = hint(OK, 'Resume') + hint(LR, 'Browse') + hint('▼', 'Apps');
       } else h = hint(LR, 'Browse') + hint(OK, 'Open') + hint(BACK, 'Menu');
     } else if (shown === 'yt') {
       var yt = st.yt;

@@ -44,8 +44,10 @@ final class TvWebApp implements WebAppView {
     final BlockPos pos;
     /** The app's home page (identifies which app this is). */
     final String appUrl;
-    /** Browsed with mouse and keyboard (no remote highlight); input is mirrored to everyone. */
+    /** Can be browsed with mouse and keyboard (in fullscreen); that input is mirrored to everyone. */
     final boolean mouseMode;
+    /** The remote's arrows move a highlight around the site (both can be on: AniHost). */
+    final boolean remoteMode;
     private final PaintedBrowser browser;
     private final Identifier textureId;
     private final int width, height;
@@ -99,10 +101,11 @@ final class TvWebApp implements WebAppView {
     /** Why the page couldn't load (network error), shown on this player's TV; null = fine. */
     private volatile String loadError = null;
 
-    TvWebApp(BlockPos pos, String appUrl, String url, boolean mouseMode) {
+    TvWebApp(BlockPos pos, String appUrl, String url, boolean mouseMode, boolean remoteMode) {
         this.pos = pos.toImmutable();
         this.appUrl = appUrl;
         this.mouseMode = mouseMode;
+        this.remoteMode = remoteMode || !mouseMode;
         ClientConfig cfg = ClientConfig.get();
         width = Math.max(640, Math.min(3840, cfg.screenWidth));
         height = width * 9 / 16;
@@ -335,13 +338,13 @@ final class TvWebApp implements WebAppView {
         runMain("setTimeout(function(){try{var b=document.body,t=(b&&(b.innerText||'')||'').replace(/\\s+/g,' ').trim();"
                 + "console.log('PIXELTV:'+JSON.stringify({k:'webdiag',what:'page',frame:location.host,text:(document.title||'(no title)')+' | '"
                 + "+(t.length?t.slice(0,90):'(empty page)')+(document.documentElement.classList.contains('dark')?' | dark':' | light')}));}catch(e){}},2500);");
-        if (mouseMode) {
-            runMain("window.__jtv&&(__jtv.mouseMode=true);");
-            hinted = true;
-        }
+        if (mouseMode) runMain("window.__jtv&&(__jtv.mouseMode=true);");
+        if (mouseMode && remoteMode) runMain("window.__jtv&&(__jtv.remote=true);");
+        if (mouseMode && !remoteMode) hinted = true;
         if (!hinted) {
             hinted = true;
-            runMain("window.__jtv&&__jtv.hint('Arrows: move   \u2022   OK: select   \u2022   Back: go back   \u2022   Home: JudeTV')");
+            runMain("window.__jtv&&__jtv.hint('Arrows: move   \u2022   OK: select   \u2022   Back: go back"
+                    + (mouseMode ? "   \u2022   F: mouse & keyboard" : "") + "')");
         }
     }
 

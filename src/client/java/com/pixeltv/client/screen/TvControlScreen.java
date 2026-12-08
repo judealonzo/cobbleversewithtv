@@ -123,11 +123,23 @@ public class TvControlScreen extends Screen {
 
     // ================================================================== mouse & keyboard websites
 
-    /** True while a mouse-and-keyboard website app (Anime Nexus) is open on this TV. */
+    /** True while a website app that can be browsed with the mouse and keyboard (AniHost) is open on this TV. */
     private boolean webMouseOpen() {
+        TvApps.App app = openWebApp();
+        return app != null && app.mouse();
+    }
+
+    /** True while the open website app is driven with the remote too (arrows move a highlight). */
+    private boolean webRemoteOpen() {
+        TvApps.App app = openWebApp();
+        return app != null && app.remote();
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private TvApps.App openWebApp() {
         TvState s = state();
         TvApps.App app = s == null ? null : TvApps.byId(s.appId);
-        return s != null && s.powered && s.screen == TvState.Screen.APP && app != null && app.isWeb() && app.mouse();
+        return s != null && s.powered && s.screen == TvState.Screen.APP && app != null && app.isWeb() ? app : null;
     }
 
     /** The website, while you're browsing it yourself (fullscreen and loaded). */
@@ -152,9 +164,9 @@ public class TvControlScreen extends Screen {
     }
 
     /**
-     * The browser's back / forward buttons, for Anime Nexus: the mouse's side buttons, Alt + Left
-     * / Right, or the remote's Back button. Goes through the same path as clicks, so everyone
-     * watching goes back too.
+     * The browser's back / forward buttons on a website app: the mouse's side buttons, Alt + Left
+     * / Right (and the remote's Back button on mouse-only sites). Goes through the same path as
+     * clicks, so everyone watching goes back too.
      */
     private boolean webNavigate(int dir) {
         if (!webMouseOpen()) return false;
@@ -255,8 +267,9 @@ public class TvControlScreen extends Screen {
     }
 
     private void press(RemoteButton b) {
-        // On Anime Nexus the remote can't move around the site, but Back works like a browser's.
-        if (b == RemoteButton.BACK && webNavigate(-1)) return;
+        // On a mouse-only site the remote can't move around, but Back works like a browser's.
+        // (Sites driven with the remote let the TV handle Back: a page back, then out of the app.)
+        if (b == RemoteButton.BACK && !webRemoteOpen() && webNavigate(-1)) return;
         flash(b.name());
         if (ClientPlayNetworking.canSend(Payloads.InputC2S.ID)) {
             ClientPlayNetworking.send(new Payloads.InputC2S(pos, b.ordinal()));
@@ -288,7 +301,7 @@ public class TvControlScreen extends Screen {
     private com.pixeltv.client.WebAppView webTyping() {
         TvState s = state();
         TvApps.App app = s == null ? null : TvApps.byId(s.appId);
-        if (s == null || !s.powered || s.screen != TvState.Screen.APP || app == null || !app.isWeb() || app.mouse()) return null;
+        if (s == null || !s.powered || s.screen != TvState.Screen.APP || app == null || !app.isWeb() || app.mouseOnly()) return null;
         com.pixeltv.client.WebAppView web = TvClientManager.webAppFor(pos);
         return web != null && web.inputFocused() ? web : null;
     }
@@ -312,8 +325,8 @@ public class TvControlScreen extends Screen {
         if (s != null && s.screen == TvState.Screen.APP && TvApps.YOUTUBE.equals(s.appId) && s.ytPage != TvState.YtPage.PLAYER) {
             text(TvOs.TEXT_APPEND, "");
         } else if (app != null && app.isWeb() && client != null && client.player != null) {
-            client.player.sendMessage(Text.literal(app.mouse() ? "Press F to browse " + app.name() + " with your mouse and keyboard."
-                    : "Highlight the site's search box with the arrows, then just type."), true);
+            client.player.sendMessage(Text.literal(app.mouseOnly() ? "Press F to browse " + app.name() + " with your mouse and keyboard."
+                    : "Highlight the site's search box with the arrows, then just type (or press F for mouse and keyboard)."), true);
         } else if (client != null && client.player != null) {
             client.player.sendMessage(Text.literal("Open YouTube on the TV to search."), true);
         }
@@ -329,7 +342,7 @@ public class TvControlScreen extends Screen {
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (mode == Mode.FULLSCREEN && webMouseOpen()) {
-            // Browsing Anime Nexus: Esc leaves fullscreen, every other key goes to the site.
+            // Browsing a website with the mouse and keyboard: Esc leaves fullscreen, every other key goes to the site.
             if (key == GLFW.GLFW_KEY_ESCAPE) {
                 setMode(Mode.FULLSCREEN);
                 return true;
@@ -469,9 +482,10 @@ public class TvControlScreen extends Screen {
             close();
             return;
         }
-        // Opening Anime Nexus puts whoever opened it into fullscreen, where it's browsed with the
-        // mouse and keyboard. (Esc leaves fullscreen to just watch, F goes back in.)
-        boolean webMouse = webMouseOpen();
+        // Opening a mouse-only website puts whoever opened it into fullscreen, where it's browsed
+        // with the mouse and keyboard. (Esc leaves fullscreen to just watch, F goes back in.)
+        // Sites that work with the remote (AniHost) stay on the remote until you press F.
+        boolean webMouse = webMouseOpen() && !webRemoteOpen();
         if (webMouse && !wasWebMouse && mode != Mode.FULLSCREEN && iLead()) setMode(Mode.FULLSCREEN);
         wasWebMouse = webMouse;
         if (ClientConfig.get().gamepad) {
@@ -515,8 +529,9 @@ public class TvControlScreen extends Screen {
         float goal = mode == Mode.ZOOM ? 1f : 0f;
         dimFade += (goal - dimFade) * (1f - (float) Math.exp(-dt * 7f));
         if (Math.abs(goal - dimFade) < 0.003f) dimFade = goal;
-        if (mode != Mode.FULLSCREEN && be != null && s != null && s.dim > 0 && dimFade > 0.003f) {
-            drawDim(context, be, dimFade * s.dim / 100f);
+        int dim = Math.max(0, Math.min(90, ClientConfig.get().zoomDim));
+        if (mode != Mode.FULLSCREEN && be != null && s != null && dim > 0 && dimFade > 0.003f) {
+            drawDim(context, be, dimFade * dim / 100f);
         }
 
         if (mode == Mode.FULLSCREEN) {

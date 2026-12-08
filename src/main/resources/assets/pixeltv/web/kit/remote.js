@@ -1,5 +1,5 @@
 /*
- * JudeTV remote kit. The mod runs this inside website apps (like anime.nexus) so the TV remote
+ * JudeTV remote kit. The mod runs this inside website apps (like AniHost) so the TV remote
  * can drive a normal website: the arrows move a white highlight between the things you can
  * click, OK clicks the highlighted thing (with a real mouse click), and the page reports what
  * it did back to the mod ("PIXELTV:" console messages).
@@ -9,7 +9,7 @@
  */
 (function () {
   if (window.__jtv) return;
-  var J = window.__jtv = { cur: null };
+  var J = window.__jtv = { cur: null, lastRemote: 0, lastMouse: 0, okAt: 0 };
   function send(o) { try { console.log('PIXELTV:' + JSON.stringify(o)); } catch (e) { } }
   function vw() { return window.innerWidth; }
   function vh() { return window.innerHeight; }
@@ -45,6 +45,25 @@
   }
   function isBig(r) { return r.width * r.height > vw() * vh() * 0.6; }
 
+  /** The site's own domain, e.g. "anihosts.xyz" for www.anihosts.xyz. */
+  function site(host) { return String(host || '').toLowerCase().split('.').slice(-2).join('.'); }
+  /**
+   * Links to other websites (Discord, WhatsApp, sister sites...) aren't stops for the arrows:
+   * on a TV they'd only take everyone away from the app. The mouse can still click them.
+   */
+  function offSite(el) {
+    if (el.tagName !== 'A' || !el.hostname || !/^https?:$/.test(el.protocol)) return false;
+    return site(el.hostname) !== site(location.hostname);
+  }
+  /** The bar it's pinned in (a fixed header / side menu), if any. */
+  function pinnedBox(el) {
+    for (var n = el, k = 0; n && n.nodeType === 1 && k < 8; n = n.parentElement, k++) {
+      var p = getComputedStyle(n).position;
+      if (p === 'fixed' || p === 'sticky') return n.getBoundingClientRect();
+    }
+    return null;
+  }
+
   /** Everything you could click, outermost first (a card link rather than the bits inside it). */
   function candidates() {
     var scope = document;
@@ -54,16 +73,47 @@
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
       var r = box(el);
-      if (!r) continue;
+      if (!r || offSite(el)) continue;
+      // Little buttons floating over a corner of the page (chat, "surprise me") are skipped.
+      var pb = pinnedBox(el);
+      if (pb && pb.width < 200 && pb.height < 200) continue;
       var anc = el.parentElement ? el.parentElement.closest(SEL) : null;
       if (anc && anc !== document.body && anc.tagName !== 'IFRAME') {
         var ar = box(anc);
         if (ar && !isBig(ar)) continue;
       }
       if (isBig(r) && el.tagName !== 'VIDEO' && el.tagName !== 'IFRAME' && el.querySelector(SEL)) continue;
-      out.push({ el: el, r: r });
+      out.push({ el: el, r: r, pinned: !!pb });
     }
-    return out;
+    return dedupe(out);
+  }
+
+  /**
+   * A card is often several links to the same page (picture, title, episode badge): treat them
+   * as one stop for the arrows, keeping the biggest.
+   */
+  function dedupe(list) {
+    var byHref = {}, drop = [];
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i].el;
+      if (el.tagName !== 'A' || !el.href) continue;
+      var group = byHref[el.href] || (byHref[el.href] = []);
+      group.push(i);
+    }
+    Object.keys(byHref).forEach(function (h) {
+      var g = byHref[h];
+      if (g.length < 2) return;
+      for (var a = 0; a < g.length; a++) {
+        for (var b = 0; b < g.length; b++) {
+          if (a === b) continue;
+          var ra = list[g[a]].r, rb = list[g[b]].r;
+          var near = ra.left < rb.right + 24 && rb.left < ra.right + 24 && ra.top < rb.bottom + 24 && rb.top < ra.bottom + 24;
+          var smaller = ra.width * ra.height < rb.width * rb.height || (ra.width * ra.height === rb.width * rb.height && a > b);
+          if (near && smaller) { drop[g[a]] = true; break; }
+        }
+      }
+    });
+    return list.filter(function (x, i) { return !drop[i]; });
   }
 
   function inView(r) { return r.bottom > 0 && r.top < vh() && r.right > 0 && r.left < vw(); }
@@ -96,15 +146,19 @@
     }
     // Left/right stay on the same row (a header button never jumps into the content below).
     if ((d === 'LEFT' || d === 'RIGHT') && overlap < -12) return -1;
+    // Something just below/above (not beside) only counts if it's entirely past our edge.
+    if (d === 'LEFT' && overlap <= 0 && r.right > c.left + 2) return -1;
+    if (d === 'RIGHT' && overlap <= 0 && r.left < c.right - 2) return -1;
     return primary + (overlap > 0 ? cross * 0.4 : cross * 2 + 40);
   }
 
+  /** Where the highlight starts: the first thing in the page itself (not the pinned header / menu). */
   function firstVisible(list) {
     var best = null, bs = 1e18;
     for (var i = 0; i < list.length; i++) {
       var r = list[i].r;
       if (!inView(r)) continue;
-      var s = Math.max(0, r.top) * 4 + Math.max(0, r.left);
+      var s = Math.max(0, r.top) * 4 + Math.max(0, r.left) + (list[i].pinned ? 1e9 : 0);
       if (s < bs) { bs = s; best = list[i].el; }
     }
     return best || (list[0] && list[0].el) || null;
@@ -125,9 +179,22 @@
     draw();
   }
 
+  /** Mouse-only sites never show the highlight; on sites with both, it shows while the remote is in use. */
+  function ringWanted() {
+    if (!J.mouseMode) return true;
+    return !!J.remote && J.lastRemote >= J.lastMouse;
+  }
+  function mouseUsed(e) {
+    var now = Date.now();
+    if (now - J.okAt < 700) return; // the click OK just made
+    if (e.type === 'mousemove' && !e.movementX && !e.movementY) return; // the page scrolled under the mouse
+    J.lastMouse = now;
+  }
+  ['mousedown', 'mousemove', 'wheel'].forEach(function (t) { window.addEventListener(t, mouseUsed, { capture: true, passive: true }); });
+
   function draw() {
     attach();
-    if (J.mouseMode) { ring.style.display = 'none'; return; }
+    if (!ringWanted()) { ring.style.display = 'none'; return; }
     var el = J.cur;
     if (!el || !el.isConnected) { ring.style.display = 'none'; return; }
     var r = el.getBoundingClientRect();
@@ -154,7 +221,7 @@
     var a = document.activeElement;
     if (a === lastActive) return;
     lastActive = a;
-    if (J.mouseMode) {
+    if (J.mouseMode && !ringWanted()) {
       // Mouse & keyboard mode: just say whether keys would go into a password box. Anything typed
       // inside an embedded frame (sign-in widgets) counts as private too.
       var t = a && a.type ? String(a.type).toLowerCase() : '';
@@ -233,6 +300,7 @@
   };
 
   J.move = function (d, seq) {
+    J.lastRemote = Date.now();
     var list = candidates();
     var cur = J.cur && J.cur.isConnected && box(J.cur) ? J.cur : null;
     if (!cur) {
@@ -241,11 +309,29 @@
       return;
     }
     var c = cur.getBoundingClientRect(), best = null, bs = 1e18;
+    // From the page, the pinned header / side menu only wins when nothing in the page is that
+    // way; from the header, only what's on screen counts (Up there scrolls instead).
+    var curPinned = !!pinnedBox(cur);
     for (var i = 0; i < list.length; i++) {
       var el = list[i].el;
       if (el === cur || el.contains(cur) || cur.contains(el)) continue;
+      if (curPinned && !inView(list[i].r)) continue;
       var s = score(d, c, list[i].r);
-      if (s >= 0 && s < bs) { bs = s; best = el; }
+      if (s < 0) continue;
+      if (!curPinned && list[i].pinned) s += 2000;
+      if (s < bs) { bs = s; best = el; }
+    }
+    if (!best && (d === 'LEFT' || d === 'RIGHT')) {
+      // Nothing on the same row (e.g. from the side menu into the page): the nearest thing that way.
+      for (var j = 0; j < list.length; j++) {
+        var e2 = list[j].el, r2 = list[j].r;
+        if (e2 === cur || e2.contains(cur) || cur.contains(e2) || !inView(r2)) continue;
+        var x2 = d === 'RIGHT' ? r2.left - c.right : c.left - r2.right;
+        if (x2 < -2) continue;
+        var dy = Math.max(0, r2.top - c.bottom, c.top - r2.bottom);
+        var s2 = x2 + dy * 1.5;
+        if (s2 < bs) { bs = s2; best = e2; }
+      }
     }
     if (best) {
       set(best);
@@ -258,6 +344,7 @@
   };
 
   J.ok = function (seq) {
+    J.lastRemote = J.okAt = Date.now();
     var el = J.cur && J.cur.isConnected ? J.cur : null;
     if (!el) { J.move('DOWN', seq); return; }
     var r = el.getBoundingClientRect();

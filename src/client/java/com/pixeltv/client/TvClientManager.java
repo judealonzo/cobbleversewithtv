@@ -197,7 +197,7 @@ public final class TvClientManager {
         TvState s = be.getState();
         TvApps.App app = TvApps.byId(s.appId);
         boolean web = s.powered && s.screen == TvState.Screen.APP && app != null && app.isWeb();
-        v.screen.setWebApp(web ? app.url() : null, s.webUrl, web && app.mouse());
+        v.screen.setWebApp(web ? app.url() : null, s.webUrl, web && app.mouse(), web && app.remote());
         WebAppView w = v.screen.webApp();
         if (w == null) return;
         MinecraftClient client = MinecraftClient.getInstance();

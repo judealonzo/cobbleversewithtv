@@ -5,10 +5,7 @@ import java.util.Locale;
 /** Rows of the Settings tab, in display order. Press OK on a row to edit it, OK/Back again to finish. */
 public enum TvSetting {
     THEME("Theme", true),
-    LAYOUT("Layout", true),
-    VOLUME("Volume", true),
     TILT("Screen tilt", true),
-    DIM("Zoom dimming", true),
     CLEAN("Shader picture fix", true),
     LOCK("Who can use the remote", true),
     ABOUT("About", false);
@@ -59,18 +56,11 @@ public enum TvSetting {
     public String valueText(TvState s) {
         return switch (this) {
             case THEME -> themeName(s.theme);
-            case LAYOUT -> layoutName(s.layout);
-            case VOLUME -> s.muted ? "Muted" : String.valueOf(s.volume);
             case TILT -> String.format(Locale.ROOT, "%.1f°", s.tilt);
-            case DIM -> s.dim == 0 ? "Off" : s.dim + "%";
             case CLEAN -> s.cleanPicture ? "On" : "Off";
             case LOCK -> s.locked ? "Owner only" + (s.ownerName.isEmpty() ? "" : " (" + s.ownerName + ")") : "Everyone";
             case ABOUT -> OS_NAME + " " + OS_VERSION;
         };
-    }
-
-    public static String layoutName(String id) {
-        return "jude".equals(id) ? "Jude's version" : "Claude's version";
     }
 
     public static String themeName(String id) {
