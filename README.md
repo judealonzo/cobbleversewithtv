@@ -1,6 +1,6 @@
 # JudeTV — a synced smart TV for Minecraft 1.21.1 (Fabric)
 
-Current version: **JudeTV OS 1.10** (mod `1.10.0`). From 1.8 on, JudeTV **updates itself from
+Current version: **JudeTV OS 1.10.1** (mod `1.10.1`). From 1.8 on, JudeTV **updates itself from
 GitHub releases** (see [Updates](#updates-publishing-a-new-version)). The mod id is still `pixeltv` so TVs placed
 with earlier builds keep working (`/give @s pixeltv:tv`, `/give @s pixeltv:remote`).
 
@@ -94,8 +94,8 @@ build yourself first (download its jar from the release page) and then untick it
 
 **Out-of-date players can't join.** While someone connects, the server asks which JudeTV their
 game has; if it's older than `minClientVersion` in `config/pixeltv-server.json` (default
-`1.10.0`) they're turned away with a message saying how to update (restart Minecraft and click Install
-if they have 1.8 or newer). JudeTV before 1.10 can't answer, so it counts as
+`1.10.1`) they're turned away with a message saying how to update (restart Minecraft and click Install
+if they have 1.8 or newer). JudeTV before 1.10.1 can't answer, so it counts as
 too old. Raise `minClientVersion` whenever a release must be had by everyone; `""` turns the
 check off.
 

@@ -19,8 +19,8 @@ import java.util.function.Consumer;
 /**
  * Players with an out-of-date JudeTV can't join: while a player connects, the server asks their
  * game which JudeTV it has, and turns them away (with how to update) if it's older than
- * {@code minClientVersion} in config/pixeltv-server.json. Versions before 1.10 can't answer, so
- * they count as too old.
+ * {@code minClientVersion} in config/pixeltv-server.json. Versions before 1.10.1 can't answer,
+ * so they count as too old.
  */
 public final class VersionCheck {
     /** Server → client: "which JudeTV do you have?" */
@@ -71,8 +71,8 @@ public final class VersionCheck {
             String min = minimum();
             if (min.isEmpty()) return;
             if (!ServerConfigurationNetworking.canSend(handler, QueryS2C.ID)) {
-                // JudeTV from before 1.10 (it can't say its version), or no JudeTV at all.
-                PixelTv.LOGGER.info("JudeTV: turned away a player with JudeTV older than 1.10 (need {})", min);
+                // JudeTV from before 1.10.1 (it can't say its version), or no JudeTV at all.
+                PixelTv.LOGGER.info("JudeTV: turned away a player with JudeTV older than 1.10.1 (need {})", min);
                 handler.disconnect(tooOld(min, null));
                 return;
             }

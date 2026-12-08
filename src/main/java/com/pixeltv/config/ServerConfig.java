@@ -55,9 +55,9 @@ public final class ServerConfig {
     public String updateRepo = com.pixeltv.update.Updates.DEFAULT_REPO;
     /**
      * Players whose JudeTV is older than this can't join (they're told how to update). Empty = no
-     * check. 1.10.0 is the first version that can tell the server which version it is.
+     * check. 1.10.1 is the first version that can tell the server which version it is.
      */
-    public String minClientVersion = "1.10.0";
+    public String minClientVersion = "1.10.1";
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static ServerConfig instance;
