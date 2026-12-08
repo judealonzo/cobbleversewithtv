@@ -97,14 +97,10 @@ public final class VersionCheck {
     }
 
     private static Text tooOld(String min, String theirs) {
-        String repo = ServerConfig.get().updateRepo;
-        if (repo == null || repo.isBlank()) repo = Updates.DEFAULT_REPO;
         return Text.literal("Your JudeTV is out of date\n\n").styled(s -> s.withBold(true))
                 .append(Text.literal("This server needs JudeTV " + min + " or newer"
                         + (theirs == null ? "" : " (you have " + theirs + ")") + ".\n\n"
-                        + "Have JudeTV 1.8 or newer? Restart Minecraft and click Install when it offers the update.\n\n"
-                        + "Otherwise download the newest JudeTV jar from\n"
-                        + "github.com/" + repo + "/releases/latest\n"
-                        + "and put it in your mods folder in place of the old one.").styled(s -> s.withBold(false)));
+                        + "Have JudeTV 1.8 or newer? Restart Minecraft and click Install when it offers the update.")
+                        .styled(s -> s.withBold(false)));
     }
 }

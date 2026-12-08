@@ -94,8 +94,8 @@ build yourself first (download its jar from the release page) and then untick it
 
 **Out-of-date players can't join.** While someone connects, the server asks which JudeTV their
 game has; if it's older than `minClientVersion` in `config/pixeltv-server.json` (default
-`1.10.0`) they're turned away with a message saying how to update (restart and click Install if
-they have 1.8+, otherwise the download link). JudeTV before 1.10 can't answer, so it counts as
+`1.10.0`) they're turned away with a message saying how to update (restart Minecraft and click Install
+if they have 1.8 or newer). JudeTV before 1.10 can't answer, so it counts as
 too old. Raise `minClientVersion` whenever a release must be had by everyone; `""` turns the
 check off.
 
