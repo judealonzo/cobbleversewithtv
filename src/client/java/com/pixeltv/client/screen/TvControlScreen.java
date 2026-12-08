@@ -117,6 +117,12 @@ public class TvControlScreen extends Screen {
     @Override
     protected void init() {
         loadLayout();
+        // A mouse-and-keyboard site (AniHost) is open: the remote can't drive it, so go straight
+        // to fullscreen. (Esc gets you to the remote for Home / volume.)
+        if (mode == Mode.REMOTE && webMouseOpen() && !webRemoteOpen()) {
+            mode = Mode.FULLSCREEN;
+            showRemote = false;
+        }
         applyMode();
         wasWebMouse = webMouseOpen();
     }
@@ -175,11 +181,6 @@ public class TvControlScreen extends Screen {
         w.localInput(WebInput.NAV, dir, 0, 0);
         flash("BACK");
         return true;
-    }
-
-    private boolean iLead() {
-        TvState s = state();
-        return s != null && client != null && client.player != null && client.player.getUuid().equals(s.webLeader);
     }
 
     @Override
@@ -482,11 +483,10 @@ public class TvControlScreen extends Screen {
             close();
             return;
         }
-        // Opening a mouse-only website puts whoever opened it into fullscreen, where it's browsed
-        // with the mouse and keyboard. (Esc leaves fullscreen to just watch, F goes back in.)
-        // Sites that work with the remote (AniHost) stay on the remote until you press F.
+        // Opening a mouse-only website (AniHost) puts everyone holding the remote into fullscreen,
+        // where it's browsed with the mouse and keyboard. (Esc leaves fullscreen, F goes back in.)
         boolean webMouse = webMouseOpen() && !webRemoteOpen();
-        if (webMouse && !wasWebMouse && mode != Mode.FULLSCREEN && iLead()) setMode(Mode.FULLSCREEN);
+        if (webMouse && !wasWebMouse && mode != Mode.FULLSCREEN) setMode(Mode.FULLSCREEN);
         wasWebMouse = webMouse;
         if (ClientConfig.get().gamepad) {
             gamepad.poll(new Gamepad.Listener() {
@@ -584,7 +584,7 @@ public class TvControlScreen extends Screen {
      * over the TV, so it keeps its real colours and frame rate. Skipped if a block is in the way.
      */
     private void drawCleanPicture(DrawContext context, TvBlockEntity be) {
-        if (!be.getState().cleanPicture || !com.pixeltv.client.render.ShaderCompat.shadersOn()) return;
+        if (!ClientConfig.get().shaderPictureFix || !com.pixeltv.client.render.ShaderCompat.shadersOn()) return;
         if (!be.getState().powered || client == null) return;
         TvScreen screen = TvClientManager.screenFor(pos);
         if (screen == null || !screen.hasPicture()) return;

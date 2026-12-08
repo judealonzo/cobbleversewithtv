@@ -281,7 +281,7 @@
     var cwTrack = $('#cwRow .track');
     var cards = syncList(cwTrack, hist, function (v) { return v.id + ':' + Math.round(v.resume || 0); }, function (v) { return videoCard(v, { resume: true }); });
     setSel(cards, st.historyIndex, cwIn);
-    cwTrack.style.transform = 'translateX(' + (-rowOffset(cwIn ? st.historyIndex : 0, cards.length, 326, 1112, 1)) + 'px)';
+    cwTrack.style.transform = 'translateX(' + (-rowOffset(cwIn ? st.historyIndex : 0, cards.length, 192, 572, 1)) + 'px)';
 
     var preview = $('#judePreview');
     if (preview.dataset.app !== app.id) {
@@ -317,11 +317,6 @@
     TILT: function (st) {
       return '<h3>Screen tilt</h3>Tips the screen toward the couch. Positive tilts the top forward, negative tilts it up.'
         + '<div class="tilt-demo"><div class="mini-tv" style="transform: rotateX(' + (st.tilt) + 'deg)"></div></div>';
-    },
-    CLEAN: function (st) {
-      return '<h3>Shader picture fix</h3>With a shader pack on, the pack recolours the TV and can make video look choppy. '
-        + 'While someone watches with the remote open or in <b>Zoom to TV</b>, this draws the picture on top with its real colours and frame rate.'
-        + '<br><br>Turn it off if the picture ever looks misplaced. It does nothing without shaders.';
     },
     LOCK: function (st) {
       return '<h3>Remote access</h3>' + (st.ownerName ? 'Owner: <b>' + esc(st.ownerName) + '</b><br><br>' : '')

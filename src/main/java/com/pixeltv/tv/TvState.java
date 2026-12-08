@@ -70,11 +70,6 @@ public final class TvState {
     public float tilt = 8f;
     public boolean autoplay = true;
     public boolean locked = false;
-    /**
-     * With a shader pack on, draw the picture on top of the finished frame while someone watches
-     * with the remote or zoomed in (keeps its real colours and frame rate). Off if it misbehaves.
-     */
-    public boolean cleanPicture = true;
     public boolean captions = false;
     public UUID owner = null;
     public String ownerName = "";
@@ -259,7 +254,6 @@ public final class TvState {
         n.putFloat("tilt", tilt);
         n.putBoolean("autoplay", autoplay);
         n.putBoolean("locked", locked);
-        n.putBoolean("cleanPicture", cleanPicture);
         n.putBoolean("captions", captions);
         if (owner != null) n.putUuid("owner", owner);
         n.putString("ownerName", ownerName);
@@ -369,7 +363,6 @@ public final class TvState {
         tilt = n.contains("tilt") ? n.getFloat("tilt") : 8f;
         autoplay = !n.contains("autoplay") || n.getBoolean("autoplay");
         locked = n.getBoolean("locked");
-        cleanPicture = !n.contains("cleanPicture") || n.getBoolean("cleanPicture");
         captions = n.getBoolean("captions");
         owner = n.containsUuid("owner") ? n.getUuid("owner") : null;
         ownerName = n.getString("ownerName");
@@ -503,7 +496,6 @@ public final class TvState {
         o.addProperty("tilt", tilt);
         o.addProperty("autoplay", autoplay);
         o.addProperty("locked", locked);
-        o.addProperty("cleanPicture", cleanPicture);
         o.addProperty("ownerName", ownerName);
         o.addProperty("osName", TvSetting.OS_NAME);
         o.addProperty("osVersion", TvSetting.OS_VERSION);

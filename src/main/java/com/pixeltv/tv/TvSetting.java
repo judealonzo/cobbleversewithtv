@@ -6,7 +6,6 @@ import java.util.Locale;
 public enum TvSetting {
     THEME("Theme", true),
     TILT("Screen tilt", true),
-    CLEAN("Shader picture fix", true),
     LOCK("Who can use the remote", true),
     ABOUT("About", false);
 
@@ -57,7 +56,6 @@ public enum TvSetting {
         return switch (this) {
             case THEME -> themeName(s.theme);
             case TILT -> String.format(Locale.ROOT, "%.1f°", s.tilt);
-            case CLEAN -> s.cleanPicture ? "On" : "Off";
             case LOCK -> s.locked ? "Owner only" + (s.ownerName.isEmpty() ? "" : " (" + s.ownerName + ")") : "Everyone";
             case ABOUT -> OS_NAME + " " + OS_VERSION;
         };

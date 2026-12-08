@@ -75,7 +75,6 @@ final class TvWebApp implements WebAppView {
     private boolean leader = false;
     private double lastVolume = 1;
     private long lastVolumeAt = Long.MIN_VALUE;
-    private boolean hinted = false;
 
     // Our own mouse/keyboard input waiting to be relayed (held briefly so a password box can be
     // noticed before any keys typed into it would leave this computer).
@@ -340,12 +339,6 @@ final class TvWebApp implements WebAppView {
                 + "+(t.length?t.slice(0,90):'(empty page)')+(document.documentElement.classList.contains('dark')?' | dark':' | light')}));}catch(e){}},2500);");
         if (mouseMode) runMain("window.__jtv&&(__jtv.mouseMode=true);");
         if (mouseMode && remoteMode) runMain("window.__jtv&&(__jtv.remote=true);");
-        if (mouseMode && !remoteMode) hinted = true;
-        if (!hinted) {
-            hinted = true;
-            runMain("window.__jtv&&__jtv.hint('Arrows: move   \u2022   OK: select   \u2022   Back: go back"
-                    + (mouseMode ? "   \u2022   F: mouse & keyboard" : "") + "')");
-        }
     }
 
     void onClick(int x, int y) {

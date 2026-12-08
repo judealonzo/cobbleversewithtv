@@ -160,20 +160,23 @@ svg { display: block; }
 /* The selected app pops out and pushes its neighbours aside (its real width grows, so nothing overlaps). */
 .layout-jude #dockRow .app.cur { width: 184px; margin: 0 22px; }
 .layout-jude #dockRow .app.cur .tile { height: 184px; transform: translateY(-14px); }
-/* Continue watching (YouTube only): takes the place of the big preview while YouTube is picked. */
-.jude-hero, .jude-cw { transition: opacity .22s ease, transform .22s ease; }
-.jude-cw { position: absolute; left: 128px; top: 104px; width: 1112px; height: 300px; opacity: 0; transform: translateY(10px); pointer-events: none; }
-#homeTab.cw .jude-hero { opacity: 0; transform: translateY(-10px); }
-#homeTab.cw .jude-cw { opacity: 1; transform: none; }
-.cw-head { display: flex; align-items: center; gap: 14px; height: 44px; margin-top: 4px; font-size: 30px; font-weight: 1000; }
-.cw-head img { height: 30px; }
-.cw-hint { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; color: var(--text-dim); transition: opacity .2s; }
+/* Continue watching (YouTube only): a small row in place of YouTube's description. */
+.jude-cw { display: none; position: relative; height: 176px; margin-top: -2px; }
+#homeTab.cw .jude-info p, #homeTab.cw .jude-tag { display: none; }
+#homeTab.cw .jude-cw { display: block; animation: slideIn .35s ease; }
+.cw-head { display: flex; align-items: center; gap: 12px; height: 26px; font-size: 15px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-dim); }
+.cw-hint { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800;
+  text-transform: none; letter-spacing: 0; transition: opacity .2s; }
+.cw-hint .kc { min-width: 24px; height: 22px; font-size: 12px; }
 #homeTab.cw-in .cw-hint { opacity: 0; }
-#cwRow { left: 0; top: 64px; width: 1112px; height: 236px; clip-path: inset(-30px -400px -30px -14px); }
-#cwRow .track { align-items: flex-start; padding-top: 8px; padding-left: 8px; }
-#cwRow .vcard { width: 304px; margin-right: 22px; }
-#cwRow .vcard .thumb { width: 304px; height: 171px; }
-#cwRow .vcard .vtitle { font-size: 17px; }
+#cwRow { left: 0; top: 36px; width: 572px; height: 150px; clip-path: inset(-24px -400px -30px -14px); }
+#cwRow .track { align-items: flex-start; padding-top: 4px; padding-left: 6px; }
+#cwRow .vcard { width: 176px; margin-right: 16px; }
+#cwRow .vcard .thumb { width: 176px; height: 99px; border-radius: 9px; }
+#cwRow .vcard .dur { font-size: 12px; right: 6px; bottom: 6px; }
+#cwRow .vcard .resume { height: 4px; }
+#cwRow .vcard .vtitle { font-size: 14px; height: 34px; margin-top: 7px; }
 /* While the videos are being picked, the dock steps back a little. */
 #dockRow { transition: opacity .2s; }
 #homeTab.cw-in #dockRow { opacity: .55; }

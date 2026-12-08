@@ -35,6 +35,11 @@ public final class ClientConfig {
     public boolean ownVolume = false;
     /** 0-100, used while ownVolume is on. */
     public int ownVolumeLevel = 50;
+    /**
+     * With a shader pack on, draw the TV picture again on top of the finished frame while you watch
+     * with the remote open or zoomed in (keeps its real colours and frame rate). Off if it misbehaves.
+     */
+    public boolean shaderPictureFix = true;
     /** How dark everything around the TV gets in "Zoom to TV" (percent, 0 = off, up to 90). */
     public int zoomDim = 60;
     /** Rough share of the screen height the TV fills in "Zoom to TV" mode. */

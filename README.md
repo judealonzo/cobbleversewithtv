@@ -1,6 +1,6 @@
 # JudeTV — a synced smart TV for Minecraft 1.21.1 (Fabric)
 
-Current version: **JudeTV OS 1.9** (mod `1.9.0`). From 1.8 on, JudeTV **updates itself from
+Current version: **JudeTV OS 1.10** (mod `1.10.0`). From 1.8 on, JudeTV **updates itself from
 GitHub releases** (see [Updates](#updates-publishing-a-new-version)). The mod id is still `pixeltv` so TVs placed
 with earlier builds keep working (`/give @s pixeltv:tv`, `/give @s pixeltv:remote`).
 
@@ -18,10 +18,10 @@ at the same second.
 | 3×2 TV block, tilts forward/back (−15° to +35°) | **Settings → Screen tilt** on the TV |
 | Mining | Fastest with a pickaxe; anything else (or your hand) mines it at normal speed, and it always drops |
 | Hangs on a wall automatically, stands on a foot otherwise | Looks at the block behind the TV |
-| TV OS with a side rail (Home, Settings) | Home: big preview of the picked app + app dock along the bottom. Settings: theme, tilt, shader picture fix, remote lock, about (+ all the controls). Volume is on the remote |
+| TV OS with a side rail (Home, Settings) | Home: big preview of the picked app + app dock along the bottom. Settings: theme, tilt, remote lock, about (+ all the controls). Volume is on the remote |
 | Settings need OK to edit | Up/Down picks a row, **OK** starts editing, ◀ ▶ change it, OK or Back finishes. Left (not editing) goes back to the side menu |
 | Home screen | Big preview + name/description on top, dock at the bottom (the selected app pops out and pushes the others aside) |
-| Continue watching (YouTube) | With **YouTube** picked in the dock, your YouTube history replaces the preview (with how far you got). **Up** goes into it, ◀ ▶ pick, **OK** resumes, **Down** goes back to the apps |
+| Continue watching (YouTube) | With **YouTube** picked in the dock, a small row of your YouTube history (with how far you got) takes the place of its description. **Up** goes into it, ◀ ▶ pick, **OK** resumes, **Down** goes back to the apps |
 | Themes (launcher only) | **Interface (Default)** slate black & white, **Trainer** (flat blue/yellow/red), **Midnight**. Apps keep their own look |
 | App launch animation | Selected tile zooms, screen dips to black, app fades in |
 | CRT switch-off | Power off collapses the picture to a bright line, then a dot |
@@ -31,11 +31,12 @@ at the same second.
 | Captions | **CC** on the remote (C on the keyboard), the CC button in the player, or YouTube → Settings |
 | Volume bar | Slides down from the top while the volume changes, then slides back up |
 | Weather app | The real weather of your world at the TV: condition, temperature for the biome, in-game time and day, moon phase, the Cobblemon **Moon Ball** catch bonus for tonight's moon, and an exact 6-hour forecast from Minecraft's own weather timers |
-| AniHost app | Opens <https://anihosts.xyz> (anime, no ads) on the TV. Drive it with the **remote** like YouTube (arrows move a highlight, OK clicks), or press **F** for your mouse and keyboard; everyone near the TV sees the same page and the same moment of the episode (see "Website apps" below) |
+| AniHost app | Opens <https://anihosts.xyz> (anime, no ads) on the TV, browsed with your mouse and keyboard in fullscreen (opening it, or opening the remote while it's on, goes straight to fullscreen); everyone near the TV sees the same page and the same moment of the episode (see "Website apps" below) |
 | Placeholder apps | Arcade and Web open a "coming soon" screen |
-| Right-click menu (just for you) | Open remote · Zoom to TV · Fullscreen · **My own volume: on/off** (+ **My volume** slider while it's on) · **Zoom dimming** · **Picture: 1080p / 720p** · **Reload picture** |
-| My own volume | In the right-click menu: turn **My own volume** on and pick a level that only you hear (on every TV, saved in `config/pixeltv-client.json`). Others still hear the TV's volume. Turn it off to go back to the TV's volume. The TV's mute still mutes it |
-| Zoom to TV | Turns your camera to the screen and narrows the view so the TV fills ~70% of it, and dims the room around it (right-click menu → **Zoom dimming**, your view only) |
+| Right-click menu | Open remote · Zoom to TV · Fullscreen · **TV Settings** · **Reload picture** · Done |
+| TV Settings (just for you) | In the right-click menu: **My own volume: on/off** (+ **My volume** slider while it's on) · **Zoom dimming** · **Picture: 1080p / 720p** · **Shader picture fix: on/off**. Saved in `config/pixeltv-client.json`, used on every TV |
+| My own volume | In TV Settings: turn **My own volume** on and pick a level that only you hear (on every TV, saved in `config/pixeltv-client.json`). Others still hear the TV's volume. Turn it off to go back to the TV's volume. The TV's mute still mutes it |
+| Zoom to TV | Turns your camera to the screen and narrows the view so the TV fills ~70% of it, and dims the room around it (right-click → TV Settings → **Zoom dimming**, your view only) |
 | No block outline | The black selection box isn't drawn over the TV (the crack animation still shows while you mine it) |
 | Fullscreen | The TV picture fills your game window |
 | TV Remote item | Right-click a TV to watch; sneak + right-click to pair; right-click the air to use the paired TV |
@@ -186,7 +187,7 @@ You can also click the buttons on the on-screen remote.
   aren't copied into the game until you look at it again. The screen's mipmaps are only rebuilt
   when the picture actually changed (a still menu costs nothing). The website clean-up does
   less work per page change.
-* **Picture: 1080p / 720p** in the right-click menu (just for you): 720p is much lighter if the TV
+* **Picture: 1080p / 720p** in the right-click menu → TV Settings (just for you): 720p is much lighter if the TV
   makes your game lag. The TV's picture restarts at the new size.
 * If TV pictures still crash, go black or freeze (seen on some Linux setups and older GPUs), set
   `"browserGpu": false` in `config/pixeltv-client.json` and restart Minecraft: the TV browsers
@@ -208,21 +209,19 @@ You can also click the buttons on the on-screen remote.
 
 ## Website apps (AniHost)
 
-AniHost (<https://anihosts.xyz>) is a real website in its own in-game browser tab. It works two
-ways, and you can switch any time:
+AniHost (<https://anihosts.xyz>) is a real website in its own in-game browser tab, browsed with
+your own **mouse and keyboard**:
 
-* **With the remote, like YouTube:** the arrows move a white highlight around the site (cards,
-  episodes, buttons, the player), **OK** clicks it, **Back** goes back a page (and out of the app
-  from its first page), **Play/pause** and **⏪ / ⏩** control the episode. A card's picture,
-  title and badge count as one stop; floating corner buttons and links to other websites
-  (Discord, WhatsApp...) are skipped. Highlight the search box and just type.
-* **With your mouse and keyboard:** press **F** (or Fullscreen) and the site works like a normal
-  browser: move, click, scroll, type. **Esc** goes back to the remote. Back / forward: the mouse's
-  side buttons or **Alt + ←/→**. The highlight hides while you use the mouse.
-* **Home**, **power**, **volume** and **mute** always work, and the volume bar shows over the site.
-* **Sync:** remote presses go through the server and every player's TV replays them; mouse and
-  keyboard input goes to your own TV straight away and is relayed to everyone else's, whose copy
-  of the site does exactly the same (every copy is laid out 1280 × 720, so a click lands on the
+* Opening it puts everyone holding the remote into **fullscreen**, and opening the remote while
+  it's on goes straight to fullscreen too. There the site works like in a normal browser: move,
+  click, scroll, type. **Esc** leaves fullscreen (to use the remote's Home / volume, or just
+  watch); **F** goes back in.
+* The remote's arrows / OK / play buttons do nothing on the site. **Home**, **power**, **volume**
+  and **mute** still work, and the volume bar shows over the site.
+* **Back and forward** work like a browser's: the mouse's side buttons, **Alt + ←/→**, or the
+  remote's **Back** button. Everyone watching goes back with you.
+* **Sync:** your mouse and keyboard go to your own TV straight away and are relayed through the
+  server to everyone else's TV, whose copy of the site does exactly the same (every copy is laid out 1280 × 720, so a click lands on the
   same thing). The person browsing is the *leader*: their TV also reports the page it's on, how
   far it's scrolled and the episode's time, and the other TVs line up with that (load the same
   page, seek if more than a second off, gentle speed nudges otherwise, pause while the leader
@@ -264,8 +263,8 @@ grading and motion smoothing, including the TV. That tints the picture and makes
 choppy. So while you're **watching with the remote open or in Zoom to TV**, JudeTV draws the
 picture a second time on top of the finished frame, exactly over the TV, with its real colours
 and frame rate (fullscreen was never affected). Nothing in the shader pack needs changing.
-It isn't drawn if a block is between you and the screen, and it can be turned off on the TV
-under **Settings → Shader picture fix**. The TV also skips its picture work during Iris's shadow pass.
+It isn't drawn if a block is between you and the screen, and each player can turn it off for
+themselves under right-click → **TV Settings → Shader picture fix**. The TV also skips its picture work during Iris's shadow pass.
 
 ## Moon Ball bonus (Weather app)
 

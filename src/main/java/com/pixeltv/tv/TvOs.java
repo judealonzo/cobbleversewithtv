@@ -440,7 +440,6 @@ public final class TvOs {
                 s.theme = s.nextTheme(dir);
             }
             case TILT -> applyTilt(s.tilt + dir * TILT_STEP);
-            case CLEAN -> s.cleanPicture = !s.cleanPicture;
             case LOCK -> {
                 if (who.admin()) {
                     s.locked = !s.locked;
